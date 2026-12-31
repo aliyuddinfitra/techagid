@@ -725,7 +725,7 @@
   .tp-controls-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; align-items:end; }
   .tp-two-col { display:grid; grid-template-columns:minmax(320px, 1.08fr) minmax(300px, 0.92fr); gap:14px; align-items:start; }
   @media (max-width: 1020px) { .tp-two-col { grid-template-columns:1fr; } }
-  .tp-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; }
+  .tp-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:start; }
   .tp-span-2 { grid-column:span 2; }
   @media (max-width: 560px) { .tp-form-grid { grid-template-columns:1fr; } .tp-span-2 { grid-column:span 1; } }
   .tp-period-card { border:1px solid #e2e8f0; border-radius:10px; margin-bottom:12px; overflow:hidden; background:#fff; }
@@ -754,11 +754,59 @@
   .tp-lead-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid #e2e8f0; border-radius:8px; padding:5px 9px; font-size:0.74rem; cursor:pointer; background:#fff; margin:0 6px 6px 0; }
   .tp-lb-nav { background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.35); border-radius:8px; padding:8px 14px; font-size:1.2rem; cursor:pointer; }
   .tp-lb-nav:hover { background:rgba(255,255,255,0.26); }
+  /* Authentication gate */
+  body.auth-locked > .container { display:none !important; }
+  #auth-overlay { position:fixed; inset:0; z-index:99999; background:linear-gradient(155deg,#003875 0%,#004896 55%,#0f172a 100%); display:flex; align-items:center; justify-content:center; padding:20px; overflow-y:auto; }
+  .auth-card { position:relative; z-index:1; width:100%; max-width:430px; background:#fff; border-radius:16px; padding:28px 30px; box-shadow:0 24px 64px rgba(0,0,0,0.36); }
+  .auth-brand { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:16px; }
+  .auth-brand img { max-height:40px; max-width:110px; object-fit:contain; }
+  .auth-title { font-size:1.25rem; font-weight:800; color:#003875; text-align:center; margin:0 0 6px; }
+  .auth-sub { font-size:0.82rem; color:#475569; text-align:center; margin:0 0 20px; line-height:1.45; }
+  .auth-field { margin-bottom:13px; }
+  .auth-field label { display:block; font-size:0.76rem; font-weight:700; color:#334155; margin-bottom:5px; }
+  .auth-field input { width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; outline:none; }
+  .auth-field input:focus { border-color:#004896; box-shadow:0 0 0 3px rgba(0,72,150,0.12); }
+  .auth-btn { width:100%; padding:11px 14px; border:none; border-radius:8px; background:#004896; color:#fff; font-size:0.9rem; font-weight:700; cursor:pointer; }
+  .auth-btn:hover { background:#003875; }
+  .auth-btn:disabled { opacity:0.6; cursor:wait; }
+  .auth-switch { text-align:center; font-size:0.8rem; color:#475569; margin-top:16px; }
+  .auth-switch a { color:#004896; font-weight:700; cursor:pointer; text-decoration:underline; }
+  .auth-msg { margin-top:12px; font-size:0.8rem; line-height:1.45; border-radius:8px; padding:9px 11px; display:none; }
+  .auth-msg.err { display:block; background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+  .auth-msg.ok { display:block; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+  .auth-note { margin-top:16px; padding-top:13px; border-top:1px solid #e2e8f0; font-size:0.72rem; color:#64748b; text-align:center; line-height:1.45; }
   .auth-user-badge { display:none; align-items:center; gap:8px; font-size:0.72rem; color:#334155; background:#f8fafc; border:1px solid #dbe3ef; border-radius:8px; padding:5px 9px; }
   .auth-user-badge button { border:none; background:#fee2e2; color:#991b1b; font-weight:700; font-size:0.7rem; padding:4px 8px; border-radius:6px; cursor:pointer; }
 </style>
 </head>
-<body>
+<body class="auth-locked">
+<div id="auth-overlay">
+  <!-- Optional login background slideshow: put login-bg-1.jpg, login-bg-2.jpg, ... in the same folder as index.html -->
+  <img id="auth-bg-photo" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:none; opacity:1; pointer-events:none;" />
+  <div id="auth-bg-shade" style="position:absolute; inset:0; background:linear-gradient(155deg,rgba(0,56,117,0.68) 0%,rgba(0,72,150,0.55) 55%,rgba(15,23,42,0.78) 100%); display:none; pointer-events:none;"></div>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img src="Syngenta_logo.png" alt="Syngenta" />
+      <span class="brand-divider"></span>
+      <img src="TechAg_logo.png" alt="TechAg" />
+    </div>
+    <h2 class="auth-title" id="auth-title">Event Calendar Tech Ag Dashboard</h2>
+    <p class="auth-sub" id="auth-sub">Please sign in to view the 2027 Event Calendar and TechAg Plan Schedule.</p>
+    <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+      <div class="auth-field">
+        <label for="auth-email">Email</label>
+        <input type="email" id="auth-email" autocomplete="email" required placeholder="name@company.com" />
+      </div>
+      <div class="auth-field">
+        <label for="auth-password">Password</label>
+        <input type="password" id="auth-password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters" />
+      </div>
+      <button type="submit" class="auth-btn" id="auth-submit-btn">Sign In</button>
+    </form>
+    <div class="auth-msg" id="auth-msg"></div>
+    <div class="auth-note">Access is by invitation only. Please contact your administrator if you need an account.</div>
+  </div>
+</div>
 <div class="container">
   <div class="ppt-exit-bar">
     <span><strong>Capture View:</strong> Capture layout ready for screenshot or Print-to-PDF.</span>
@@ -781,25 +829,15 @@
       <p>Click any date pill to revise, or hover a cell and click <strong>+</strong> to add</p>
     </div>
     <div class="header-actions">
-      <button class="btn btn-accent" onclick="openAddModal()">+ Add Event</button>
-      <button class="btn btn-light" onclick="saveUpdatedHtml()" title="Download a backup HTML copy. Shared changes are saved to Supabase.">Save Updated HTML (Backup)</button>
-      <button class="btn btn-light" onclick="exportCSV()">Export CSV</button>
+      <button class="btn btn-accent" data-global-edit onclick="openAddModal()">+ Add Event</button>
+      <button class="btn btn-light" data-global-edit onclick="saveUpdatedHtml()" title="Download a backup HTML copy.">Save Updated HTML (Backup)</button>
+      <button class="btn btn-light" data-global-edit onclick="exportCSV()">Export CSV</button>
       <button class="btn btn-light" onclick="resetFilters()">Reset Filters</button>
       <button class="btn btn-light" onclick="window.print()">Print / Save PDF</button>
-      <a class="btn btn-light" href="../index.html">&#8592; Kembali ke Landing</a>
       <span class="auth-user-badge" id="auth-user-badge"><span id="auth-user-email"></span><button onclick="signOutDashboard()">Sign Out</button></span>
     </div>
   </header>
 
-  <div class="edit-banner">
-    <div>
-      <strong>Shared Calendar Mode:</strong> Edits are saved to Supabase and visible to all visitors. Use <strong>Save Updated HTML</strong> only as a backup copy.
-      <div id="sync-status" style="font-size:0.76rem;color:#475569;margin-top:3px;">Connecting to calendar database...</div>
-    </div>
-    <div class="edit-banner-actions">
-      <span id="unsaved-indicator" style="font-weight:700;">Loading calendar data...</span>
-    </div>
-  </div>
 
   <div id="next-event-reminder" style="margin-bottom:14px; padding:14px 16px; border:1px solid #bfdbfe; background:linear-gradient(90deg,#eff6ff 0%,#f8fafc 100%); border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
     <div>
@@ -1045,7 +1083,7 @@
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:12px;">
         <div>
           <div class="card-title">Timeline Segment</div>
-          <div class="card-sub">Segment timeline view. Select a view and segment to display planning details.</div>
+          <div class="card-sub">Segment timeline view. Enable <strong>Edit mode</strong> to revise rows and save them to Supabase (shared for logged-in users).</div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
           <div class="filter-group" style="min-width:220px;">
@@ -1061,10 +1099,27 @@
               <option value="TI">TI</option>
               <option value="TR" selected>TR</option>
               <option value="HTR">HTR</option>
+              <option value="Rice">Rice</option>
             </select>
+          </div>
+          <div class="filter-group" style="min-width:auto;" id="ts-edit-wrap">
+            <label>&nbsp;</label>
+            <label style="display:inline-flex; align-items:center; gap:8px; padding:9px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; font-size:0.82rem; font-weight:600; color:#334155; cursor:pointer;">
+              <input type="checkbox" id="ts-edit-mode" onchange="renderTimelineSegment()" style="width:16px;height:16px; margin:0;" />
+              Edit mode
+            </label>
+          </div>
+          <div class="filter-group" style="min-width:auto;" data-global-edit>
+            <label>&nbsp;</label>
+            <button class="btn btn-primary btn-sm" id="ts-save-btn" onclick="saveTimelineSegmentCurrent()" style="display:none;">Save to Supabase</button>
+          </div>
+          <div class="filter-group" style="min-width:auto;" data-global-edit>
+            <label>&nbsp;</label>
+            <button class="btn btn-outline btn-sm" id="ts-reset-btn" onclick="resetTimelineSegmentCurrent()" style="display:none;">Reset to default</button>
           </div>
         </div>
       </div>
+      <div id="timeline-segment-status" style="display:none;"></div>
       <div id="timeline-segment-note" style="font-size:0.8rem; color:#475569; margin-bottom:10px;"></div>
       <div id="timeline-segment-content"></div>
     </div>
@@ -1093,7 +1148,7 @@
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <input type="text" id="search-input" class="search-box" placeholder="Search region, event, segment, note..." oninput="renderTable()" />
-          <button class="btn btn-primary" onclick="openAddModal()">+ Add Event</button>
+          <button class="btn btn-primary" data-global-edit onclick="openAddModal()">+ Add Event</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -1126,6 +1181,7 @@
           <select id="tp-role" onchange="onTechAgRoleChange()">
             <option value="lead">Technical Agronomy Lead</option>
             <option value="associate">Technical Agronomy Associate</option>
+            <option value="dsa">DSA (Data System Analyst)</option>
           </select>
         </div>
         <div class="filter-group">
@@ -1185,6 +1241,23 @@
               <option value="Low">Low</option>
             </select>
           </div>
+          <div class="filter-group">
+            <label for="tp-category">Activity Category *</label>
+            <select id="tp-category" class="tp-input">
+              <option value="" selected>-- Select Category --</option>
+              <option value="SLC">SLC</option>
+              <option value="Trial">Trial</option>
+              <option value="Marketing Activity">Marketing Activity</option>
+              <option value="Commercial Activity">Commercial Activity</option>
+              <option value="Commercial Request Trial">Commercial Request Trial</option>
+              <option value="Microsegment">Microsegment</option>
+              <option value="Special Project">Special Project</option>
+              <option value="Crop Tour">Crop Tour</option>
+              <option value="Training">Training</option>
+              <option value="Meeting">Meeting</option>
+              <option value="Administration">Administration</option>
+            </select>
+          </div>
           <div class="filter-group tp-span-2" id="tp-day-wrap" style="display:none;">
             <label for="tp-day">Day of Week (Optional)</label>
             <select id="tp-day" class="tp-input" onchange="tpSnapWeekToMonday()">
@@ -1201,6 +1274,10 @@
           <div class="filter-group tp-span-2">
             <label for="tp-title">Plan / To-Do Activity *</label>
             <input type="text" id="tp-title" class="tp-input" placeholder="Enter schedule plan activity" />
+          </div>
+          <div class="filter-group" id="tp-duration-wrap" style="display:none;">
+            <label for="tp-duration">Activity Duration (Optional)</label>
+            <input type="text" id="tp-duration" class="tp-input" placeholder="e.g., 07:00-10:00" />
           </div>
           <div class="filter-group tp-span-2">
             <label for="tp-details">Target Output / Details (Optional)</label>
@@ -1269,17 +1346,6 @@
           <label for="tp-doc-date">Activity Date *</label>
           <input type="date" id="tp-doc-date" class="tp-input" onchange="renderTpDocQuotaHint()" />
         </div>
-        <div class="filter-group">
-          <label for="tp-doc-category">Activity Category</label>
-          <select id="tp-doc-category" class="tp-input" onchange="this.dataset.userChanged='1'">
-            <option value="Commercial Support">Commercial Support</option>
-            <option value="Marketing Support">Marketing Support</option>
-            <option value="Seed Development">Seed Development</option>
-            <option value="Training">Training</option>
-            <option value="SLC">SLC</option>
-            <option value="Others">Others</option>
-          </select>
-        </div>
         <div class="filter-group tp-doc-span-2">
           <label for="tp-doc-title">Activity / Documentation Title *</label>
           <input type="text" id="tp-doc-title" class="tp-input" placeholder="e.g., TR microsegment field visit & farmer discussion in Malang" />
@@ -1311,9 +1377,10 @@
           <div class="filter-group" style="min-width:190px;">
             <label for="tp-gal-role">Role</label>
             <select id="tp-gal-role" onchange="renderTechAgDocGallery()">
-              <option value="all">All Roles (Lead &amp; Associate)</option>
+              <option value="all">All Roles</option>
               <option value="lead">Technical Agronomy Lead</option>
               <option value="associate">Technical Agronomy Associate</option>
+              <option value="dsa">DSA (Data System Analyst)</option>
             </select>
           </div>
           <div class="filter-group" style="min-width:170px;">
@@ -1356,6 +1423,7 @@
             <option value="all">All Roles</option>
             <option value="lead">Technical Agronomy Lead</option>
             <option value="associate">Technical Agronomy Associate</option>
+            <option value="dsa">DSA (Data System Analyst)</option>
           </select>
         </div>
         <div class="filter-group">
@@ -1381,9 +1449,16 @@
 
       <div id="tp-ov-kpis" class="tp-kpi-row"></div>
 
-      <div style="margin-bottom:16px;">
-        <div style="font-size:0.9rem; font-weight:700; color:#003875; margin-bottom:6px;">Team Member Activity Monitoring <span style="font-weight:400; font-size:0.76rem; color:#64748b;">(click a row to filter the calendar below to that person)</span></div>
-        <div id="tp-ov-team" class="table-wrap"></div>
+      <div style="margin-bottom:16px; display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:14px; align-items:start;">
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+          <div style="font-size:0.9rem; font-weight:700; color:#003875; margin-bottom:2px;">Activity Category Proportion</div>
+          <div style="font-size:0.74rem; color:#64748b; margin-bottom:10px;">Based on planned activities (filtered month/role/region/person). Category is set when creating a plan, so this shows the plan mix (Commercial Support, Marketing Support, Seed Development, etc.).</div>
+          <div id="tp-ov-category-chart"></div>
+        </div>
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px; min-width:0;">
+          <div style="font-size:0.9rem; font-weight:700; color:#003875; margin-bottom:6px;">Team Member Activity Monitoring <span style="font-weight:400; font-size:0.76rem; color:#64748b;">(click a row to filter the calendar below to that person)</span></div>
+          <div id="tp-ov-team" class="table-wrap"></div>
+        </div>
       </div>
 
       <div style="border-top:1px solid #e2e8f0; padding-top:12px;">
@@ -1506,8 +1581,8 @@ const sb = (typeof supabase !== "undefined" && SUPABASE_URL.indexOf("YOUR_PROJEC
 function setSyncStatus(text, isError) {
   const el = document.getElementById("sync-status");
   if (!el) return;
-  el.textContent = text;
-  el.style.color = isError ? "#b91c1c" : "#475569";
+  el.textContent = "";
+  el.style.display = "none";
 }
 function eventScopeOf(d) { return d && d.event_scope === "National" ? "National" : "Regional"; }
 let EVENT_SCOPE_COL_OK = true;
@@ -1547,6 +1622,25 @@ async function subscribeToRealtime() {
       setSyncStatus(`✓ Data terbaru dari pengunjung lain (${RAW_DATA.length} sessions).`, false);
     })
     .subscribe();
+  try { subscribeToTimelineSegmentRealtime(); } catch (e) {}
+}
+async function subscribeToTimelineSegmentRealtime() {
+  if (!sb || TS_RT_SUBSCRIBED) return;
+  TS_RT_SUBSCRIBED = true;
+  sb.channel("timeline-segment-changes")
+    .on("postgres_changes", { event: "*", schema: "public", table: "timeline_segment_items" }, async () => {
+      try {
+        const { data, error } = await sb.from("timeline_segment_items").select("*").order("sort_no", { ascending: true });
+        if (error || !data) return;
+        const remote = data.map(tsNormalizeRow).filter(Boolean);
+        if (!remote.length) return;
+        TS_ITEMS = remote; TS_SHARED_READY = true;
+        try { await tsEnsureDefaults(); } catch (e) {}
+        tsSaveLocal();
+        renderTimelineSegment();
+      } catch (e) {}
+    })
+    .subscribe();
 }
 
 const STORAGE_KEY = "syngenta_regional_event_schedule_2027_v6";
@@ -1573,30 +1667,34 @@ async function seedBaselineToSupabase() {
   const { data, error: readErr } = await sb.from("events").select("*").order("iso_date", { ascending: true });
   if (readErr) throw readErr;
   RAW_DATA = sortEvents(data || []);
-  setSyncStatus(`✓ Baseline imported to shared database (${RAW_DATA.length} sessions).`, false);
+  setSyncStatus(`Baseline imported to shared database (${RAW_DATA.length} sessions).`, false);
 }
 async function loadInitialData() {
   if (!sb) {
     RAW_DATA = JSON.parse(JSON.stringify(BASELINE_DATA));
     setSyncStatus("Supabase belum dikonfigurasi. Edit masih lokal (localStorage). Isi SUPABASE_URL dan SUPABASE_ANON_KEY di dalam file ini.", true);
     try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed) && parsed.length) RAW_DATA = parsed; } } catch (e) {}
-    updateRevisionBadge(false); return;
+    updateRevisionBadge(false);
+    try { await loadTimelineSegmentItems(); } catch (e) {}
+    return;
   }
   try {
     const { data, error } = await sb.from("events").select("*").order("iso_date", { ascending: true });
     if (error) throw error;
     if (!data || data.length === 0) { await seedBaselineToSupabase(); }
-    else { RAW_DATA = sortEvents(data); setSyncStatus(`✓ Connected to shared calendar (${RAW_DATA.length} sessions).`, false); }
+    else { RAW_DATA = sortEvents(data); setSyncStatus(`Connected to shared calendar (${RAW_DATA.length} sessions).`, false); }
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     updateRevisionBadge(false);
     try { subscribeToRealtime(); } catch (e) {}
   } catch (err) {
     console.error("Supabase load error:", err);
+    try { loadTimelineSegmentItems(); } catch (e) {}
     RAW_DATA = JSON.parse(JSON.stringify(BASELINE_DATA));
     try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed) && parsed.length) RAW_DATA = parsed; } } catch (e) {}
     setSyncStatus("Gagal terhubung ke Supabase. Menampilkan data lokal. Cek URL/key, tabel 'events', dan RLS policies.", true);
     updateRevisionBadge(false);
   }
+  try { await loadTimelineSegmentItems(); } catch (e) {}
 }
 async function persistData() {
   updateRevisionBadge(true);
@@ -1619,12 +1717,13 @@ async function persistData() {
 }
 function updateRevisionBadge(isModified) {
   const el = document.getElementById("unsaved-indicator"); if (!el) return;
-  const revCount = RAW_DATA.filter(d => d.revised).length;
-  el.textContent = isModified || revCount > 0 ? `Edited (${RAW_DATA.length} sessions · ${revCount} revised — auto-saved)` : `Baseline Data (${RAW_DATA.length} sessions)`;
+  el.textContent = "";
+  el.style.display = "none";
 }
 const TP_ADMIN_RESET_PIN = "admin123"; // Admin PIN for hidden baseline reset (change this value to set your own PIN)
 
 async function resetToBaseline() {
+  if (!tpRequireGlobalEdit("Reset shared data")) return;
   // Button removed from UI so visitors cannot click it. Trigger via Ctrl + Alt + R + PIN + RESET word.
   const pin = prompt("ADMIN RESET — Protected Action\n\nWarning: this will DELETE all added events in Supabase and restore the original baseline for ALL visitors.\n\nEnter Admin PIN (or press Cancel to abort):");
   if (pin === null) return;
@@ -1647,7 +1746,7 @@ async function resetToBaseline() {
       if (removeIds.length) { const { error: delErr } = await sb.from("events").delete().in("id", removeIds); if (delErr) throw delErr; }
       const upRes = await upsertEventsWithScopeFallback(RAW_DATA);
       if (!upRes.ok) throw upRes.error;
-      setSyncStatus("✓ Shared calendar reset to baseline.", false);
+      setSyncStatus("Shared calendar reset to baseline.", false);
     } catch (err) {
       console.error("Reset error:", err);
       setSyncStatus("Gagal reset di Supabase: " + err.message, true);
@@ -1679,7 +1778,21 @@ function populateFilterOptions() {
   if ([...subSel.options].some(o => o.value === prevSub)) subSel.value = prevSub;
 }
 function resetFilters() { document.getElementById("f-region").value = "ALL"; document.getElementById("f-scope").value = "ALL"; document.getElementById("f-event").value = "ALL"; document.getElementById("f-sub").value = "ALL"; document.getElementById("f-quarter").value = "ALL"; document.getElementById("f-status").value = "ALL"; document.getElementById("search-input").value = ""; applyFilters(); }
-function switchTab(tabId, btn) { document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active")); document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active")); btn.classList.add("active"); document.getElementById("tab-" + tabId).classList.add("active"); if (tabId === "timeline" && typeof renderTimelineDashboard === "function") renderTimelineDashboard(); if (tabId === "timeline-segment" && typeof renderTimelineSegment === "function") renderTimelineSegment(); if (tabId === "overview-calendar" && typeof renderOverviewCalendar === "function") renderOverviewCalendar(); if (tabId === "techag-plan" && typeof initTechAgPlanSchedule === "function") { initTechAgPlanSchedule(); refreshTechAgUI(); } }
+function applyGlobalRolePermissions() {
+  const canEdit = tpCanEditGlobal();
+  document.querySelectorAll("[data-global-edit]").forEach(el => {
+    el.style.display = canEdit ? "" : "none";
+  });
+  // timeline segment edit controls
+  const tsEditWrap = document.getElementById("ts-edit-wrap");
+  if (tsEditWrap) tsEditWrap.style.display = canEdit ? "inline-flex" : "none";
+  const tsEditMode = document.getElementById("ts-edit-mode");
+  if (tsEditMode && !canEdit && tsEditMode.checked) {
+    tsEditMode.checked = false;
+    if (typeof renderTimelineSegment === "function" && document.getElementById("timeline-segment-content")) renderTimelineSegment();
+  }
+}
+function switchTab(tabId, btn) { document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active")); document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active")); btn.classList.add("active"); document.getElementById("tab-" + tabId).classList.add("active"); if (tabId === "timeline" && typeof renderTimelineDashboard === "function") renderTimelineDashboard(); if (tabId === "timeline-segment") { if (!TS_LOADED) { loadTimelineSegmentItems().then(() => { applyGlobalRolePermissions(); renderTimelineSegment(); }); } else { applyGlobalRolePermissions(); renderTimelineSegment(); } } if (tabId === "overview-calendar" && typeof renderOverviewCalendar === "function") renderOverviewCalendar(); if (tabId === "techag-plan" && typeof initTechAgPlanSchedule === "function") { initTechAgPlanSchedule(); refreshTechAgUI(); } applyGlobalRolePermissions(); }
 function renderNextEventReminder() {
   const titleEl = document.getElementById("next-event-title");
   const metaEl = document.getElementById("next-event-meta");
@@ -1777,7 +1890,7 @@ function renderSimplePptGrid() {
         html += `<span class="ppt-pill ${cls}" onclick="openEditModal(${it.id})" title="${tip.replace(/"/g, '&quot;')}">${shortDt}${showSub}${revDot}</span>`;
       });
       const safeEvt = col.key.replace(/'/g, "\\'"), defaultSub = col.key === "Sekolah LapaNK" ? "Biotech" : (col.key.includes("Corn") || col.key.includes("HPC") ? "TR" : "General");
-      html += `<button class="gd-add-float" onclick="openAddModalPreset('${reg}','${safeEvt}','${defaultSub}')" title="Add event to ${reg} · ${col.label}">+</button></td>`;
+      html += ((typeof tpCanEditGlobal === 'function' && !tpCanEditGlobal()) ? '' : `<button class="gd-add-float" onclick="openAddModalPreset('${reg}','${safeEvt}','${defaultSub}')" title="Add event to ${reg} - ${col.label}">+</button>`) + `</td>`;
     });
     html += `<td class="gd-row-total">${regTotal}</td></tr>`;
   });
@@ -1803,7 +1916,7 @@ function renderFull22Grid() {
         const shortDt = `${it.day}-${it.month}-27`, revDot = it.revised ? `<span class="gd-rev-dot" title="Revised"></span>` : "", tip = `${it.display_date} (${it.status})${it.revision_note ? ' — ' + it.revision_note : ''} — Click to edit`;
         html += `<span class="gd-date-pill ${cls}" onclick="openEditModal(${it.id})" title="${tip.replace(/"/g, '&quot;')}">${shortDt}${revDot}</span>`;
       });
-      const safeEvt = col.event.replace(/'/g, "\\'"); html += `<button class="gd-add-float" onclick="openAddModalPreset('${reg}','${safeEvt}','${col.sub}')" title="Add event to ${reg} · ${col.event} (${col.sub})">+</button></td>`;
+      const safeEvt = col.event.replace(/'/g, "\\'"); html += ((typeof tpCanEditGlobal === 'function' && !tpCanEditGlobal()) ? '' : `<button class="gd-add-float" onclick="openAddModalPreset('${reg}','${safeEvt}','${col.sub}')" title="Add event to ${reg} - ${col.event} (${col.sub})">+</button>`) + `</td>`;
     });
     html += `<td class="gd-row-total">${regTotal}</td></tr>`;
   });
@@ -1905,19 +2018,31 @@ function renderTable() {
     const scopeBadge = sc === "National"
       ? '<span class="status-pill" style="background:#e0e7ff;color:#3730a3;">National</span>'
       : '<span class="status-pill" style="background:#f1f5f9;color:#475569;">Regional</span>';
-    return `<tr><td><strong>${r.display_date}</strong></td><td>${r.quarter}</td><td><strong>${r.region}</strong></td><td>${scopeBadge}</td><td>${r.event}</td><td>${r.sub_event}</td><td><span class="status-pill ${statusCls}">${r.status}</span></td><td>${r.revision_note || '<span style="color:#94a3b8;">-</span>'}</td><td class="action-col"><button class="btn btn-outline btn-sm" onclick="openEditModal(${r.id})">Edit</button> <button class="btn btn-danger-sm btn-sm" onclick="deleteEventById(${r.id})">Delete</button></td></tr>`;
+    const canEditGlobal = (typeof tpCanEditGlobal === 'function') ? tpCanEditGlobal() : true;
+    const actionCell = canEditGlobal
+      ? `<td class="action-col"><button class="btn btn-outline btn-sm" onclick="openEditModal(${r.id})">Edit</button> <button class="btn btn-danger-sm btn-sm" onclick="deleteEventById(${r.id})">Delete</button></td>`
+      : `<td class="action-col" style="color:#94a3b8;font-size:0.74rem;">View only</td>`;
+    return `<tr><td><strong>${r.display_date}</strong></td><td>${r.quarter}</td><td><strong>${r.region}</strong></td><td>${scopeBadge}</td><td>${r.event}</td><td>${r.sub_event}</td><td><span class="status-pill ${statusCls}">${r.status}</span></td><td>${r.revision_note || '<span style="color:#94a3b8;">-</span>'}</td>${actionCell}</tr>`;
   }).join("");
 }
-function openAddModal() { openAddModalPreset("SSM", "", "TR"); }
+function tpRequireGlobalEdit(actionLabel) {
+  if (tpCanEditGlobal()) return true;
+  alert((actionLabel || "This action") + " is available only for Technical Agronomy Lead or DSA (Data System Analyst). Technical Agronomy Associate can edit only the TechAg Plan Schedule tab.");
+  return false;
+}
+function openAddModal() { if (!tpRequireGlobalEdit("Add/Edit event")) return; openAddModalPreset("SSM", "", "TR"); }
 function openAddModalPreset(region, eventName, sub) {
+  if (!tpRequireGlobalEdit("Add/Edit event")) return;
   document.getElementById("modal-title").textContent = "Add New Event (2027)"; document.getElementById("m-id").value = ""; document.getElementById("m-region").value = region || "SSM"; document.getElementById("m-scope").value = "Regional"; document.getElementById("m-event").value = eventName || ""; document.getElementById("m-sub").value = sub || "TR"; document.getElementById("m-date").value = "2027-03-15"; document.getElementById("m-status").value = "Confirmed 2027"; document.getElementById("m-note").value = ""; document.getElementById("m-delete-btn").style.display = "none"; document.getElementById("edit-modal-backdrop").classList.add("open");
 }
 function openEditModal(id) {
+  if (!tpRequireGlobalEdit("Add/Edit event")) return;
   const item = RAW_DATA.find(d => d.id === id); if (!item) return;
   document.getElementById("modal-title").textContent = "Revise Event Schedule"; document.getElementById("m-id").value = item.id; document.getElementById("m-region").value = item.region; document.getElementById("m-scope").value = eventScopeOf(item); document.getElementById("m-event").value = item.event; document.getElementById("m-sub").value = item.sub_event; document.getElementById("m-date").value = item.iso_date; document.getElementById("m-status").value = item.status; document.getElementById("m-note").value = item.revision_note || ""; document.getElementById("m-delete-btn").style.display = "inline-flex"; document.getElementById("edit-modal-backdrop").classList.add("open");
 }
 function closeModal() { document.getElementById("edit-modal-backdrop").classList.remove("open"); }
 async function saveModalEvent() {
+  if (!tpRequireGlobalEdit("Add/Edit event")) return;
   const idVal = document.getElementById("m-id").value, region = document.getElementById("m-region").value, scope = document.getElementById("m-scope").value === "National" ? "National" : "Regional", eventName = document.getElementById("m-event").value.trim(), sub = document.getElementById("m-sub").value, isoDate = document.getElementById("m-date").value, status = document.getElementById("m-status").value, note = document.getElementById("m-note").value.trim();
   if (!eventName || !isoDate) { alert("Please enter both an Event Category and a Date."); return; }
   const parts = isoDate.split("-"), yr = parts[0], mNum = parseInt(parts[1], 10), dNum = parseInt(parts[2], 10), mon = MONTHS_ORDER[mNum - 1], qtr = mNum <= 3 ? "Q1" : (mNum <= 6 ? "Q2" : (mNum <= 9 ? "Q3" : "Q4")), displayDate = `${String(dNum).padStart(2, "0")} ${mon} ${yr}`;
@@ -1927,6 +2052,7 @@ async function saveModalEvent() {
 }
 async function deleteCurrentEvent() { const idVal = parseInt(document.getElementById("m-id").value, 10); if (!idVal) return; await deleteEventById(idVal); closeModal(); }
 async function deleteEventById(id) {
+  if (!tpRequireGlobalEdit("Delete event")) return;
   if (!confirm("Delete this event from the shared 2027 schedule?")) return;
   if (sb) {
     const { error } = await sb.from("events").delete().eq("id", Number(id));
@@ -1936,11 +2062,13 @@ async function deleteEventById(id) {
   const saved = await persistData(); if (saved === false) return; populateFilterOptions(); applyFilters();
 }
 function exportCSV() {
+  if (!tpRequireGlobalEdit("Export data")) return;
   const headers = ["ID", "Date_ISO", "Display_Date", "Quarter", "Region", "Scope", "Event_Category", "Sub_Segment", "Status", "Revision_Note"], lines = [headers.join(",")];
   RAW_DATA.slice().sort((a,b) => a.iso_date.localeCompare(b.iso_date)).forEach(r => lines.push([r.id, r.iso_date, r.display_date, r.quarter, r.region, eventScopeOf(r), `"${r.event.replace(/"/g, '""')}"`, r.sub_event, r.status, `"${(r.revision_note || "").replace(/"/g, '""')}"`].join(",")));
   const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "regional_event_schedule_2027_revised.csv"; a.click(); URL.revokeObjectURL(url);
 }
 function saveUpdatedHtml() {
+  if (!tpRequireGlobalEdit("Save backup HTML")) return;
   const docClone = document.documentElement.cloneNode(true), dataScript = docClone.querySelector("#baseline-data-script");
   if (dataScript) dataScript.textContent = "\nconst BASELINE_DATA = " + JSON.stringify(RAW_DATA) + ";\n";
   const blob = new Blob(["<!DOCTYPE html>\n" + docClone.outerHTML], { type: "text/html;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "regional_event_schedule_2027_revised.html"; a.click(); URL.revokeObjectURL(url);
@@ -2134,30 +2262,39 @@ const PLANTING_WINDOWS_TR = [
   { region: "SULKAL", label: "Sulawesi & Kalimantan (SULKAL)", firstPlanting: "25 Nov 2026", endDate: "16 Dec 2026", harvestTime: "04 Mar 2027" }
 ];
 
-function renderTimelineSegment() {
-  const view = document.getElementById("ts-view") ? document.getElementById("ts-view").value : "timeline-tr";
-  const segment = document.getElementById("ts-segment") ? document.getElementById("ts-segment").value : "TR";
-  const noteEl = document.getElementById("timeline-segment-note");
-  const contentEl = document.getElementById("timeline-segment-content");
-  if (!noteEl || !contentEl) return;
+/* ============================================================
+   TIMELINE SEGMENT — editable rows + Supabase sync
+   Table: public.timeline_segment_items (see setup_timeline_segment.sql)
+   payload holds one row; view_type: 'timeline' | 'planting'
+   ============================================================ */
+const TS_STORAGE_KEY = "timeline_segment_items_v1";
+let TS_ITEMS = [];
+let TS_SHARED_READY = false;
+let TS_LOADED = false;
+let TS_RT_SUBSCRIBED = false;
 
-  if (view === "timeline-tr") {
-    if (segment !== "TR") {
-      noteEl.innerHTML = `<strong>Timeline (${segment} Segment)</strong> is not available yet. Data will be added when the schedule is confirmed.`;
-      contentEl.innerHTML = `
-        <div style="padding:18px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:#475569;">
-          <strong>No timeline data for ${segment} yet.</strong><br>
-          Please select <strong>TR</strong> to view the available Timeline Segment.
-        </div>`;
-      return;
-    }
+function tsEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function tsId() { return "ts-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
+const TI_DEFAULTS = [
+  { no: 1,  activity: "Create Protocol TI Stage 6.1 & CHT", owner: "DSA", w: [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 1 },
+  { no: 2,  activity: "Create Protocol Agronomy Trial (DM, BSR, Atherigona, Intercropping)", owner: "DSA", w: [0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 1 },
+  { no: 3,  activity: "Create Protocol Population Density Core Hybrid", owner: "DSA", w: [0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 1 },
+  { no: 4,  activity: "Create Protocol Stage 7 LE, Equivalency", owner: "DSA", w: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 0 },
+  { no: 5,  activity: "Create TMR for TI Segment", owner: "DSA", w: [0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 2 },
+  { no: 6,  activity: "Export Planting Plan for TI Segment", owner: "DSA", w: [0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 2 },
+  { no: 7,  activity: "Transfer to EzCapture for TI Segment", owner: "DSA", w: [0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 2 },
+  { no: 8,  activity: "Seeds Ready to deliver for TI Segment", owner: "DSA", w: [0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 2 },
+  { no: 9,  activity: "Seeds Received for TI Segment", owner: "DSA", w: [0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 2 },
+  { no: 10, activity: "Planting TI Segment", owner: "TechAg", w: [0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0], total: 8 },
+  { no: 11, activity: "Crop Tour TI Segment", owner: "TechAg", w: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0], total: 1 },
+  { no: 12, activity: "Harvest TI Segment", owner: "TechAg", w: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0], total: 9 },
+  { no: 13, activity: "Pre HPC TI Segment", owner: "DSA & Project Lead", w: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0], total: 1 },
+  { no: 14, activity: "HPC TI Segment", owner: "DSA & Project Lead", w: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], total: 1 }
+];
 
-    noteEl.innerHTML = `<strong>Timeline TR Segment</strong> (source: Excel sheet "Timeline Segment").`;
-    const mark = (v) => v ? '<span style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:4px;background:#00a896;color:#fff;font-size:12px;font-weight:700;">&#10003;</span>' : '';
-
-    // Exact rows from Excel sheet "Timeline Segment" (TR Segment 2026-2027)
-    // Weeks order: Oct-26 W1-W4, Nov-26 W1-W3, Dec-26 W1-W4, Mar-27 W1-W4, Apr-27 W1-W4, May-27 W1-W4, Jun-27 W1-W4 (27 cols)
-    const rows = [
+function tsDefaultWeekRows(segment) {
+  const defs = {
+    TR: [
       { no: 1,  activity: "Create Protocol TR Stage 6.1 & CHT", owner: "DSA", w: [1,0,0,0, 0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
       { no: 2,  activity: "Create Protocol Agronomy Trial (DM, BSR, Atherigona, Intercropping)", owner: "DSA", w: [0,1,0,0, 0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
       { no: 3,  activity: "Create Protocol Population Density Core Hybrid", owner: "DSA", w: [0,1,0,0, 0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
@@ -2171,84 +2308,639 @@ function renderTimelineSegment() {
       { no: 11, activity: "Harvest TR Segment", owner: "TechAg", w: [0,0,0,0, 0,0,0, 0,0,0,0, 1,1,1,1, 1,1,0,0, 0,0,0,0, 0,0,0,0], total: 6 },
       { no: 12, activity: "Pre HPC TR Segment", owner: "DSA & Project Lead", w: [0,0,0,0, 0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0], total: 1 },
       { no: 13, activity: "HPC TR Segment", owner: "DSA & Project Lead", w: [0,0,0,0, 0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0], total: 1 }
-    ];
+    ],
+    HTR: [
+      { no: 1,  activity: "Create Protocol HTR Stage 6.1 & CHT", owner: "DSA", w: [1,0,0,0, 0,0,0, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
+      { no: 2,  activity: "Create Protocol Agronomy Trial", owner: "DSA", w: [0,1,0,0, 0,0,0, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
+      { no: 3,  activity: "Create Protocol Population Density Core Hybrid", owner: "DSA", w: [0,1,0,0, 0,0,0, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
+      { no: 4,  activity: "Create TMR for HTR Segment", owner: "DSA", w: [0,0,0,0, 1,0,0, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
+      { no: 5,  activity: "Export Planting Plan for HTR Segment", owner: "DSA", w: [0,0,0,0, 1,0,0, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
+      { no: 6,  activity: "Transfer to EzCapture for HTR Segment", owner: "DSA", w: [0,0,0,0, 1,0,0, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
+      { no: 7,  activity: "Seeds Ready to deliver for HTR Segment", owner: "DSA", w: [0,0,0,0, 0,1,0, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
+      { no: 8,  activity: "Seeds Received for HTR Segment", owner: "DSA", w: [0,0,0,0, 0,0,1, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
+      { no: 9,  activity: "Planting HTR Segment", owner: "TechAg", w: [0,0,0,0, 0,0,0, 0,1,1,1, 1, 0,0,0,0, 0,0,0,0, 0,0,0,0], total: 4 },
+      { no: 10, activity: "Crop Tour HTR Segment", owner: "TechAg", w: [0,0,0,0, 0,0,0, 0,0,0,0, 0, 1,0,0,0, 0,0,0,0, 0,0,0,0], total: 1 },
+      { no: 11, activity: "Harvest HTR Segment", owner: "TechAg", w: [0,0,0,0, 0,0,0, 0,0,0,0, 0, 1,1,1,1, 1,1,0,0, 0,0,0,0], total: 6 },
+      { no: 12, activity: "Pre HPC HTR Segment", owner: "DSA & Project Lead", w: [0,0,0,0, 0,0,0, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,1,0,0], total: 1 },
+      { no: 13, activity: "HPC HTR Segment", owner: "DSA & Project Lead", w: [0,0,0,0, 0,0,0, 0,0,0,0, 0, 0,0,0,0, 0,0,0,0, 0,0,1,0], total: 1 }
+    ]
+  };
+  const src = (segment === "TI") ? TI_DEFAULTS : (defs[segment] || defs["TR"]);
+  return src.map((r, i) => ({ id: tsId(), segment, view_type: "timeline", sort_no: i + 1, payload: r, updated_at: new Date().toISOString() }));
+}
+function tsDefaultRiceRows() {
+  const blank = Array(19).fill("");
+  const rows = [
+    { type:"", stage:"", activity:"Create Protocol", m: blank.slice() },
+    { type:"", stage:"", activity:"Create TMR", m: blank.slice() },
+    { type:"", stage:"", activity:"Export Planting Plan", m: blank.slice() },
+    { type:"", stage:"", activity:"Transfer to EzCapture", m: blank.slice() },
+    { type:"", stage:"", activity:"Seeds Ready to deliver", m: blank.slice() },
+    { type:"", stage:"", activity:"Seeds Received", m: blank.slice() },
+    { type:"HYBRID", stage:"Stage 5 Mix", activity:"JCH, Winai, CNS", m:["","","","","","","","Stage 5 Planting 1st season","","","","","","","","","","",""] },
+    { type:"", stage:"Stage 6 Mix", activity:"JCH, Winai, CNS", m:["","","","","","","","","","","","","","Stage 6 Mix planting 1st season","","","","",""] },
+    { type:"", stage:"Stage 6 Registrasi", activity:"Winai, JCH", m:["","","","","","","","Planting","","","","","","","","","","",""] },
+    { type:"", stage:"Stage 6.2", activity:"Winai, JCH", m:["","","","","","","","","","","","","","Stage 6.2 planting 1st season","","","","",""] },
+    { type:"", stage:"Stage 7 (PoT)", activity:"Agronomy Trial NK2133", m:["","Planting 4th season","","","","","","","","","","","","","","","","",""] },
+    { type:"", stage:"Stage 7 (PoT)", activity:"CHT (NK2133)", m:["","Planting 4th season","","","","","","","","","","","","","","","","",""] },
+    { type:"", stage:"Stage 7 (PoT)", activity:"Ustilago & Spray program", m:["","Planting 2nd season","","","","","","","","","","","","","","","","",""] },
+    { type:"", stage:"Stage 7 (PoT)", activity:"Agronomy Trial Winai 501", m:["","","","","","","","","1st Planting","","","","","2nd Planting","","","","",""] },
+    { type:"", stage:"Stage 7 (PoT)", activity:"CHT (Winai 501)", m:["","","","","","","","","1st Planting","","","","","2nd Planting","","","","",""] },
+    { type:"INBRED", stage:"Stage 4", activity:"IRRI", m:["","Stage 4 Planting 2nd season","","","","","","","","","","","","","","","","",""] },
+    { type:"", stage:"Stage 5", activity:"IRRI", m:["","","","","","","","","","","","","","Stage 5 Planting 1st season","","","","",""] },
+    { type:"KEY EVENTS", stage:"Regulatory", activity:"HPC & IPC", m:["","","","","","","","","HPC & IPC","","","","","","","","","",""] },
+    { type:"", stage:"Regulatory", activity:"Varieties Releases", m:["","","","","","","","","","","","","Sidang","","","","","",""] },
+    { type:"", stage:"Field Event", activity:"Rice Tour", m:["","","","","1st Rice Tour","","","","","","2nd Rice Tour","","","","","","1st Rice Tour","",""] },
+    { type:"", stage:"Field Event", activity:"FGD IRRI", m:["","","","","1st FGD IRRI","","","","","","1st FGD Winai","","","","","","2nd FGD IRRI & Winai","",""] },
+    { type:"", stage:"Seed Supply", activity:"Seed receive on Region", m:["","Seed","","","","","","Seed","","","","","","Seed","","","","",""] }
+  ];
+  return rows.map((r, i) => ({ id: tsId(), segment: "Rice", view_type: "timeline", sort_no: i + 1, payload: r, updated_at: new Date().toISOString() }));
+}
+function tsDefaultPlantingRows(segment) {
+  if (segment !== "TR") return [];
+  return PLANTING_WINDOWS_TR.map((r, i) => ({ id: tsId(), segment: "TR", view_type: "planting", sort_no: i + 1, payload: { ...r }, updated_at: new Date().toISOString() }));
+}
+function tsGetRows(segment, viewType) {
+  return TS_ITEMS.filter(x => x.segment === segment && x.view_type === viewType).sort((a,b) => (a.sort_no||0)-(b.sort_no||0) || String(a.id).localeCompare(String(b.id)));
+}
+function tsSetStatus(msg, isErr) {
+  const el = document.getElementById("timeline-segment-status");
+  if (el) { el.textContent = ""; el.style.display = "none"; }
+}
+function tsSaveLocal() {
+  try { localStorage.setItem(TS_STORAGE_KEY, JSON.stringify(TS_ITEMS)); } catch (e) {}
+}
+function tsLoadLocal() {
+  try {
+    const raw = localStorage.getItem(TS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) { return []; }
+}
+function tsNormalizeRow(r) {
+  if (!r || typeof r !== "object") return null;
+  const id = String(r.id || tsId());
+  const segment = String(r.segment || "");
+  const view_type = String(r.view_type || "timeline");
+  const sort_no = Number(r.sort_no || 0);
+  const payload = (r.payload && typeof r.payload === "object") ? r.payload : {};
+  return { id, segment, view_type, sort_no, payload, updated_at: r.updated_at || new Date().toISOString() };
+}
+async function tsEnsureDefaults() {
+  let changed = false;
+  const tsPayloadKeyOf = (p) => {
+    if (!p || typeof p !== "object") return null;
+    if (typeof p.activity === "string" && p.activity) return "act:" + p.activity;
+    if (typeof p.label === "string" && p.label) return "label:" + p.label;
+    if (typeof p.stage === "string" && p.stage) return "stage:" + p.stage;
+    return null;
+  };
+  const tsRowsMatch = (a, b) => {
+    const ka = tsPayloadKeyOf(a);
+    const kb = tsPayloadKeyOf(b);
+    return !!ka && !!kb && ka === kb;
+  };
+  const ensure = (segment, viewType, maker) => {
+    const existing = tsGetRows(segment, viewType);
+    if (!existing.length) {
+      const rows = maker();
+      if (rows.length) { TS_ITEMS.push(...rows); changed = true; }
+      return;
+    }
+    // For built-in week timelines: if stored row shape no longer matches defaults (e.g. TI columns changed from 28->34), replace with current Excel defaults.
+    if (viewType === "timeline" && (segment === "TR" || segment === "HTR" || segment === "TI")) {
+      const defaults = maker();
+      const defW = (defaults[0] && defaults[0].payload && Array.isArray(defaults[0].payload.w)) ? defaults[0].payload.w.length : 0;
+      const badShape = existing.some(x => !Array.isArray(x.payload?.w) || x.payload.w.length !== defW || existing.length !== defaults.length);
+      const looksLikeOldTi = segment === "TI" && existing.length && existing.some(x => Array.isArray(x.payload?.w) && x.payload.w.length === 28);
+      if (defW && (looksLikeOldTi || (badShape && existing.every(x => {
+        const k = tsPayloadKeyOf(x.payload); return defaults.some(d => tsPayloadKeyOf(d.payload) === k);
+      })))) {
+        TS_ITEMS = TS_ITEMS.filter(x => !(x.segment === segment && x.view_type === viewType));
+        TS_ITEMS.push(...defaults);
+        changed = true;
+        return;
+      }
+    }
+    // merge missing default rows in default order (not appended at the bottom)
+    const defaults = maker();
+    const used = new Set();
+    const ordered = [];
+    for (const d of defaults) {
+      const match = existing.find(x => !used.has(x.id) && tsRowsMatch(x.payload, d.payload));
+      if (match) {
+        used.add(match.id);
+        ordered.push(match);
+      } else {
+        ordered.push({ id: d.id, segment: d.segment, view_type: d.view_type, sort_no: 0, payload: d.payload, updated_at: new Date().toISOString() });
+        changed = true;
+      }
+    }
+    // keep any user-added custom rows after the default rows
+    for (const x of existing) if (!used.has(x.id)) ordered.push(x);
+    ordered.forEach((x, i) => {
+      if (Number(x.sort_no) !== i + 1) { x.sort_no = i + 1; changed = true; }
+    });
+    TS_ITEMS = TS_ITEMS.filter(x => !(x.segment === segment && x.view_type === viewType)).concat(ordered);
+  };
+  ensure("TR", "timeline", () => tsDefaultWeekRows("TR"));
+  ensure("HTR", "timeline", () => tsDefaultWeekRows("HTR"));
+  ensure("TI", "timeline", () => tsDefaultWeekRows("TI"));
+  ensure("Rice", "timeline", () => tsDefaultRiceRows());
+  ensure("TR", "planting", () => tsDefaultPlantingRows("TR"));
+  if (changed) tsSaveLocal();
+}
+async function loadTimelineSegmentItems() {
+  if (TS_LOADED) return;
+  TS_ITEMS = tsLoadLocal().map(tsNormalizeRow).filter(Boolean);
+  await tsEnsureDefaults();
+  if (sb) {
+    try {
+      const { data, error } = await sb.from("timeline_segment_items").select("*").order("sort_no", { ascending: true });
+      if (error) throw error;
+      const remote = Array.isArray(data) ? data.map(tsNormalizeRow).filter(Boolean) : [];
+      if (remote.length) {
+        TS_ITEMS = remote;
+        TS_SHARED_READY = true;
+        const segSig = (seg) => JSON.stringify(TS_ITEMS.filter(r => r.segment === seg && r.view_type === "timeline").map(r => r.sort_no + "|" + (r.payload && r.payload.activity) + "|" + ((r.payload && r.payload.w) ? r.payload.w.join("") : "")).sort());
+        const beforeTi = segSig("TI");
+        const beforeRice = segSig("Rice");
+        await tsEnsureDefaults(); // fill any segments not yet saved in cloud / reconcile changed Excel defaults
+        const synced = [];
+        for (const seg of ["TI", "Rice"]) {
+          const changed = (seg === "TI" ? beforeTi : beforeRice) !== segSig(seg);
+          if (!changed) continue;
+          const rows = tsGetRows(seg, "timeline");
+          if (rows.length) {
+            await sb.from("timeline_segment_items").delete().eq("segment", seg).eq("view_type", "timeline");
+            const payload = rows.map((r, i) => ({ id: r.id, segment: r.segment, view_type: r.view_type, sort_no: i + 1, payload: r.payload, updated_at: new Date().toISOString() }));
+            const { error: upErr } = await sb.from("timeline_segment_items").upsert(payload, { onConflict: "id" });
+            if (upErr) throw upErr;
+            synced.push(seg);
+          }
+        }
+        tsSaveLocal();
+        if (synced.length) {
+          tsSetStatus(`Timeline Segment synced to Supabase (${TS_ITEMS.length} rows; updated: ${synced.join(", ")}).`, false);
+        } else {
+          tsSetStatus(`Timeline Segment connected to Supabase (${remote.length} rows).`, false);
+        }
+      } else {
+        // seed defaults to cloud
+        TS_SHARED_READY = true;
+        const payload = TS_ITEMS.map(r => ({ id: r.id, segment: r.segment, view_type: r.view_type, sort_no: r.sort_no, payload: r.payload, updated_at: new Date().toISOString() }));
+        if (payload.length) {
+          const { error: upErr } = await sb.from("timeline_segment_items").upsert(payload, { onConflict: "id" });
+          if (upErr) { TS_SHARED_READY = false; tsSetStatus("Timeline Segment using local defaults (cloud save unavailable: " + upErr.message + ")", true); }
+          else tsSetStatus(`Timeline Segment seeded to Supabase (${payload.length} rows).`, false);
+        }
+      }
+    } catch (e) {
+      TS_SHARED_READY = false;
+      tsSetStatus("Timeline Segment using local data (Supabase unavailable: " + (e.message || e) + ")", true);
+    }
+  } else {
+    tsSetStatus("Timeline Segment local-only (Supabase not configured).", false);
+  }
+  TS_LOADED = true;
+}
+function tsCurrentKey() {
+  const view = document.getElementById("ts-view") ? document.getElementById("ts-view").value : "timeline-tr";
+  const segment = document.getElementById("ts-segment") ? document.getElementById("ts-segment").value : "TR";
+  const viewType = view === "planting-windows" ? "planting" : "timeline";
+  return { view, segment, viewType };
+}
+async function saveTimelineSegmentCurrent() {
+  if (!tpRequireGlobalEdit("Edit Timeline Segment")) return;
+  const { segment, viewType } = tsCurrentKey();
+  const rows = tsGetRows(segment, viewType);
+  tsSaveLocal();
+  if (!sb) { tsSetStatus("Saved locally (Supabase not configured).", false); return; }
+  tsSetStatus("Saving Timeline Segment to Supabase...", false);
+  try {
+    const payload = rows.map((r, i) => ({ id: r.id, segment: r.segment, view_type: r.view_type, sort_no: i + 1, payload: r.payload, updated_at: new Date().toISOString() }));
+    if (payload.length) {
+      const { error } = await sb.from("timeline_segment_items").upsert(payload, { onConflict: "id" });
+      if (error) throw error;
+    }
+    TS_SHARED_READY = true;
+    tsSetStatus(`Saved to Supabase (${payload.length} rows) for ${segment} ${viewType}.`, false);
+  } catch (e) {
+    TS_SHARED_READY = false;
+    tsSetStatus("Saved locally only. Supabase save failed: " + (e.message || e), true);
+  }
+}
+async function resetTimelineSegmentCurrent() {
+  if (!tpRequireGlobalEdit("Reset Timeline Segment")) return;
+  const { segment, viewType } = tsCurrentKey();
+  if (!confirm(`Reset ${segment} ${viewType} to default source data? This will replace current rows in this view.`)) return;
+  // remove local rows for this key
+  const keep = TS_ITEMS.filter(x => !(x.segment === segment && x.view_type === viewType));
+  const removed = TS_ITEMS.filter(x => x.segment === segment && x.view_type === viewType);
+  TS_ITEMS = keep;
+  if (viewType === "timeline") {
+    if (segment === "Rice") TS_ITEMS.push(...tsDefaultRiceRows());
+    else if (segment === "TR" || segment === "HTR" || segment === "TI") TS_ITEMS.push(...tsDefaultWeekRows(segment));
+  } else if (viewType === "planting" && segment === "TR") {
+    TS_ITEMS.push(...tsDefaultPlantingRows("TR"));
+  }
+  tsSaveLocal();
+  if (sb && removed.length) {
+    try { await sb.from("timeline_segment_items").delete().eq("segment", segment).eq("view_type", viewType); } catch (e) { /* ignore; upsert below will reconcile */ }
+  }
+  await saveTimelineSegmentCurrent();
+  renderTimelineSegment();
+}
+function tsUpdateRow(id, patchPayload) {
+  const row = TS_ITEMS.find(x => x.id === id);
+  if (!row) return;
+  row.payload = { ...(row.payload || {}), ...patchPayload };
+  row.updated_at = new Date().toISOString();
+  tsSaveLocal();
+}
+function tsDeleteRow(id) {
+  if (!tpRequireGlobalEdit("Edit Timeline Segment")) return;
+  const row = TS_ITEMS.find(x => x.id === id);
+  if (!row) return;
+  if (!confirm("Delete this row?")) return;
+  TS_ITEMS = TS_ITEMS.filter(x => x.id !== id);
+  // re-number
+  const rows = tsGetRows(row.segment, row.view_type);
+  rows.forEach((r, i) => { r.sort_no = i + 1; if (r.payload && typeof r.payload.no !== "undefined") r.payload.no = i + 1; });
+  tsSaveLocal();
+  renderTimelineSegment();
+  // best-effort cloud delete
+  if (sb) sb.from("timeline_segment_items").delete().eq("id", id).then(() => {}).catch(() => {});
+}
+function tsAddRow() {
+  if (!tpRequireGlobalEdit("Edit Timeline Segment")) return;
+  const { segment, viewType } = tsCurrentKey();
+  const rows = tsGetRows(segment, viewType);
+  const sort_no = rows.length ? Math.max(...rows.map(r => Number(r.sort_no)||0)) + 1 : 1;
+  let payload = {};
+  if (viewType === "planting") {
+    payload = { region: "NEW", label: "New Region", firstPlanting: "", endDate: "", harvestTime: "" };
+  } else if (segment === "Rice") {
+    payload = { type: "", stage: "", activity: "New activity", m: Array(19).fill("") };
+  } else {
+    const weekCount = segment === "HTR" ? 24 : (segment === "TI" ? 34 : 27);
+    payload = { no: sort_no, activity: "New activity", owner: "", w: Array(weekCount).fill(0), total: 0 };
+  }
+  TS_ITEMS.push({ id: tsId(), segment, view_type: viewType, sort_no, payload, updated_at: new Date().toISOString() });
+  tsSaveLocal();
+  renderTimelineSegment();
+}
+function tsToggleWeek(id, idx) {
+  const row = TS_ITEMS.find(x => x.id === id);
+  if (!row) return;
+  const w = Array.isArray(row.payload.w) ? row.payload.w.slice() : [];
+  w[idx] = w[idx] ? 0 : 1;
+  row.payload.w = w;
+  row.payload.total = w.filter(Boolean).length;
+  row.updated_at = new Date().toISOString();
+  tsSaveLocal();
+  renderTimelineSegment();
+}
+function tsSetRiceMonth(id, monthIdx, value) {
+  tsUpdateRow(id, { m: (() => { const row = TS_ITEMS.find(x=>x.id===id); const arr = Array.isArray(row?.payload?.m) ? row.payload.m.slice() : Array(19).fill(""); arr[monthIdx] = value; return arr; })() });
+}
+function tsRenderEditableWeekTable(segment, cfg, rows) {
+  const mark = (v) => v ? '<span style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:4px;background:#00a896;color:#fff;font-size:12px;font-weight:700;">&#10003;</span>' : '';
+  let html = `<div style="margin-bottom:8px; display:flex; gap:8px; flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="tsAddRow()">+ Add Row</button><span style="font-size:0.75rem; color:#64748b; align-self:center;">Click a week cell to toggle ✓. Edit text directly, then click <strong>Save to Supabase</strong>.</span></div>`;
+  html += `<div class="table-wrap"><table class="std-table" style="min-width:1500px; font-size:0.74rem; border-collapse:collapse;">
+    <thead><tr>
+      <th colspan="4" style="text-align:center; background:#003875; color:#fff; border:1px solid #dbe3ef;">ACTIVITY DETAILS</th>
+      ${cfg.monthGroups.map(m => `<th colspan="${m.span}" style="text-align:center; background:#0a4f93; color:#fff; border:1px solid #dbe3ef;">${m.label}</th>`).join("")}
+      <th rowspan="2" style="text-align:center; background:#003875; color:#fff; border:1px solid #dbe3ef; min-width:56px;">TOTAL</th>
+      <th rowspan="2" style="text-align:center; background:#7f1d1d; color:#fff; border:1px solid #dbe3ef; min-width:64px;">DEL</th>
+    </tr><tr>
+      <th style="background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; width:44px; text-align:center;">No.</th>
+      <th style="background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; min-width:320px;">Activity</th>
+      <th style="background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; min-width:150px;">Workstream / Track</th>
+      <th style="background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; width:44px;">#</th>
+      ${cfg.weekLabels.map(w => `<th style="text-align:center; background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; min-width:38px;">${w}</th>`).join("")}
+    </tr></thead><tbody>`;
+  rows.forEach((item, idx) => {
+    const r = item.payload || {};
+    const w = Array.isArray(r.w) ? r.w : [];
+    const total = w.filter(Boolean).length;
+    const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+    html += `<tr style="background:${rowBg};">
+      <td style="text-align:center; border:1px solid #e5e7eb;">${idx+1}</td>
+      <td style="border:1px solid #e5e7eb;"><input value="${tsEsc(r.activity||'')}" onchange="tsUpdateRow('${item.id}',{activity:this.value})" style="width:100%; min-width:260px; border:1px solid #cbd5e1; border-radius:6px; padding:4px 6px; font-size:0.72rem;" /></td>
+      <td style="border:1px solid #e5e7eb;"><input value="${tsEsc(r.owner||'')}" onchange="tsUpdateRow('${item.id}',{owner:this.value})" style="width:100%; min-width:120px; border:1px solid #cbd5e1; border-radius:6px; padding:4px 6px; font-size:0.72rem;" /></td>
+      <td style="text-align:center;border:1px solid #e5e7eb;color:#64748b;">${idx+1}</td>
+      ${cfg.weekLabels.map((_, wi) => `<td onclick="tsToggleWeek('${item.id}',${wi})" style="text-align:center; border:1px solid #e5e7eb; cursor:pointer; ${w[wi] ? 'background:#e6f7f5;' : ''}" title="Click to toggle">${mark(w[wi])}</td>`).join("")}
+      <td style="text-align:center; font-weight:700; border:1px solid #e5e7eb;">${total}</td>
+      <td style="text-align:center; border:1px solid #e5e7eb;"><button class="btn btn-danger-sm btn-sm" onclick="tsDeleteRow('${item.id}')">Del</button></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  html += `<div style="margin-top:8px; font-size:0.76rem; color:#64748b;">${cfg.sourceNote}</div>`;
+  return html;
+}
+function tsRenderEditableRiceTable(rows) {
+  const months = ["Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr"];
+  const yearGroups = [{ label: "2026", span: 3 }, { label: "2027", span: 12 }, { label: "2028", span: 4 }];
+  let html = `<div style="margin-bottom:8px; display:flex; gap:8px; flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="tsAddRow()">+ Add Row</button><span style="font-size:0.75rem; color:#64748b; align-self:center;">All rows (including season keys &amp; PREP activities like Create Protocol – Seeds Received) are editable here. Month cells = free text like "Planting 4th season". Then click <strong>Save to Supabase</strong>.</span></div>`;
+  html += `<div class="table-wrap"><table class="std-table" style="min-width:1900px; font-size:0.72rem; border-collapse:collapse;">
+    <thead><tr>
+      <th colspan="3" style="text-align:center;background:#003875;color:#fff;border:1px solid #dbe3ef;">DETAILS</th>
+      ${yearGroups.map(y => `<th colspan="${y.span}" style="text-align:center;background:#0a4f93;color:#fff;border:1px solid #dbe3ef;">${y.label}</th>`).join("")}
+      <th rowspan="2" style="background:#7f1d1d;color:#fff;border:1px solid #dbe3ef;">DEL</th>
+    </tr><tr>
+      <th style="background:#eaf2fb;color:#003875;border:1px solid #dbe3ef;min-width:110px;">Type</th>
+      <th style="background:#eaf2fb;color:#003875;border:1px solid #dbe3ef;min-width:150px;">Stage</th>
+      <th style="background:#eaf2fb;color:#003875;border:1px solid #dbe3ef;min-width:220px;">Trial / Activity</th>
+      ${months.map(mo => `<th style="text-align:center;background:#eaf2fb;color:#003875;border:1px solid #dbe3ef;min-width:72px;">${mo}</th>`).join("")}
+    </tr></thead><tbody>`;
+  rows.forEach((item, idx) => {
+    const r = item.payload || {};
+    const m = Array.isArray(r.m) ? r.m : Array(19).fill("");
+    const isPrep = ["Create Protocol","Create TMR","Export Planting Plan","Transfer to EzCapture","Seeds Ready to deliver","Seeds Received"].includes(String(r.activity||""));
+    const isSeasonKey = String(r.activity||"").startsWith("SEASON KEY:");
+    const rowBg = isSeasonKey ? '#f1f5f9' : (idx % 2 === 0 ? '#ffffff' : '#f8fafc');
+    html += `<tr style="background:${rowBg};">
+      <td style="border:1px solid #e5e7eb;"><input value="${tsEsc(r.type || (isPrep?'PREP':(isSeasonKey?'SEASON':'')))}" onchange="tsUpdateRow('${item.id}',{type:this.value})" style="width:100%;min-width:90px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;font-size:0.7rem;" /></td>
+      <td style="border:1px solid #e5e7eb;"><input value="${tsEsc(r.stage || (isPrep||isSeasonKey?'—':''))}" onchange="tsUpdateRow('${item.id}',{stage:this.value})" style="width:100%;min-width:120px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;font-size:0.7rem;" /></td>
+      <td style="border:1px solid #e5e7eb;"><input value="${tsEsc(r.activity||'')}" onchange="tsUpdateRow('${item.id}',{activity:this.value})" style="width:100%;min-width:180px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;font-size:0.7rem;" /></td>
+      ${m.map((val, mi) => `<td style="border:1px solid #e5e7eb;${val?'background:#f0fdf4;':''}"><input value="${tsEsc(val||'')}" onchange="tsSetRiceMonth('${item.id}',${mi},this.value); tsSaveLocal();" style="width:100%;min-width:66px;border:1px solid ${val?'#86efac':'#e2e8f0'};border-radius:4px;padding:3px 4px;font-size:0.66rem;background:${val?'#f0fdf4':'#fff'};" /></td>`).join("")}
+      <td style="text-align:center;border:1px solid #e5e7eb;"><button class="btn btn-danger-sm btn-sm" onclick="tsDeleteRow('${item.id}')">Del</button></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  return html;
+}
+function tsRenderEditablePlantingTable(rows) {
+  let html = `<div style="margin-bottom:8px; display:flex; gap:8px; flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="tsAddRow()">+ Add Row</button><span style="font-size:0.75rem; color:#64748b; align-self:center;">Edit planting window fields, then click <strong>Save to Supabase</strong>.</span></div>`;
+  html += `<div class="table-wrap"><table class="std-table"><thead><tr>
+    <th>Region</th><th>Label</th><th>1st Planting</th><th>Planting Window End Date</th><th>Harvest Time</th><th>Action</th>
+  </tr></thead><tbody>`;
+  rows.forEach((item) => {
+    const r = item.payload || {};
+    html += `<tr>
+      <td><input value="${tsEsc(r.region||'')}" onchange="tsUpdateRow('${item.id}',{region:this.value})" style="width:90px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;" /></td>
+      <td><input value="${tsEsc(r.label||'')}" onchange="tsUpdateRow('${item.id}',{label:this.value})" style="width:220px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;" /></td>
+      <td><input value="${tsEsc(r.firstPlanting||'')}" onchange="tsUpdateRow('${item.id}',{firstPlanting:this.value})" style="width:140px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;" /></td>
+      <td><input value="${tsEsc(r.endDate||'')}" onchange="tsUpdateRow('${item.id}',{endDate:this.value})" style="width:140px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;" /></td>
+      <td><input value="${tsEsc(r.harvestTime||'')}" onchange="tsUpdateRow('${item.id}',{harvestTime:this.value})" style="width:140px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;" /></td>
+      <td><button class="btn btn-danger-sm btn-sm" onclick="tsDeleteRow('${item.id}')">Delete</button></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  return html;
+}
 
-    const weekLabels = ["W1","W2","W3","W4","W1","W2","W3","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4"];
-    const monthGroups = [
-      { label: "OCTOBER 2026",  span: 4 },
-      { label: "NOVEMBER 2026", span: 3 },
-      { label: "DECEMBER 2026", span: 4 },
-      { label: "MARCH 2027",    span: 4 },
-      { label: "APRIL 2027",    span: 4 },
-      { label: "MAY 2027",      span: 4 },
-      { label: "JUNE 2027",     span: 4 }
-    ];
+function renderTimelineSegment() {
+  const view = document.getElementById("ts-view") ? document.getElementById("ts-view").value : "timeline-tr";
+  const segment = document.getElementById("ts-segment") ? document.getElementById("ts-segment").value : "TR";
+  const noteEl = document.getElementById("timeline-segment-note");
+  const contentEl = document.getElementById("timeline-segment-content");
+  const editMode = !!(document.getElementById("ts-edit-mode") && document.getElementById("ts-edit-mode").checked);
+  const saveBtn = document.getElementById("ts-save-btn");
+  const resetBtn = document.getElementById("ts-reset-btn");
+  if (saveBtn) saveBtn.style.display = editMode ? "inline-flex" : "none";
+  if (resetBtn) resetBtn.style.display = editMode ? "inline-flex" : "none";
+  if (!noteEl || !contentEl) return;
 
+  const mark = (v) => v ? '<span style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:4px;background:#00a896;color:#fff;font-size:12px;font-weight:700;">&#10003;</span>' : '';
+  const renderWeekTimeline = (cfg) => {
     let html = `<div class="table-wrap"><table class="std-table" style="min-width:1500px; font-size:0.74rem; border-collapse:collapse;">
       <thead>
         <tr>
           <th colspan="3" style="text-align:center; background:#003875; color:#fff; border:1px solid #dbe3ef;">ACTIVITY DETAILS</th>
-          ${monthGroups.map(m => `<th colspan="${m.span}" style="text-align:center; background:#0a4f93; color:#fff; border:1px solid #dbe3ef;">${m.label}</th>`).join("")}
+          ${cfg.monthGroups.map(m => `<th colspan="${m.span}" style="text-align:center; background:#0a4f93; color:#fff; border:1px solid #dbe3ef;">${m.label}</th>`).join("")}
           <th rowspan="2" style="text-align:center; background:#003875; color:#fff; border:1px solid #dbe3ef; min-width:56px;">TOTAL</th>
         </tr>
         <tr>
           <th style="background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; width:44px; text-align:center;">No.</th>
           <th style="background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; min-width:320px;">Activity</th>
           <th style="background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; min-width:150px;">Workstream / Track</th>
-          ${weekLabels.map(w => `<th style="text-align:center; background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; min-width:38px;">${w}</th>`).join("")}
+          ${cfg.weekLabels.map(w => `<th style="text-align:center; background:#eaf2fb; color:#003875; border:1px solid #dbe3ef; min-width:38px;">${w}</th>`).join("")}
         </tr>
       </thead>
       <tbody>`;
-
-    rows.forEach((r, idx) => {
+    cfg.rows.forEach((r, idx) => {
       const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
       html += `<tr style="background:${rowBg};">
-        <td style="text-align:center; border:1px solid #e5e7eb;">${r.no}</td>
-        <td style="border:1px solid #e5e7eb;"><strong>${r.activity}</strong></td>
-        <td style="border:1px solid #e5e7eb;">${r.owner}</td>
-        ${r.w.map(v => `<td style="text-align:center; border:1px solid #e5e7eb; ${v ? 'background:#e6f7f5;' : ''}">${mark(v)}</td>`).join("")}
-        <td style="text-align:center; font-weight:700; border:1px solid #e5e7eb;">${r.total}</td>
+        <td style="text-align:center; border:1px solid #e5e7eb;">${idx + 1}</td>
+        <td style="border:1px solid #e5e7eb;"><strong>${tsEsc(r.activity)}</strong></td>
+        <td style="border:1px solid #e5e7eb;">${tsEsc(r.owner || "")}</td>
+        ${cfg.weekLabels.map((_, wi) => { const v = (r.w || [])[wi]; return `<td style="text-align:center; border:1px solid #e5e7eb; ${v ? 'background:#e6f7f5;' : ''}">${mark(v)}</td>`; }).join("")}
+        <td style="text-align:center; font-weight:700; border:1px solid #e5e7eb;">${(r.w||[]).filter(Boolean).length}</td>
       </tr>`;
     });
-
     html += `</tbody></table></div>`;
-    html += `<div style="margin-top:8px; font-size:0.76rem; color:#64748b;">Source: Excel sheet "Timeline Segment" (TR Segment 2026-2027). Displayed to match the source sheet structure (months/weeks/activities).</div>`;
-    contentEl.innerHTML = html;
-    return;
-  }
+    html += `<div style="margin-top:8px; font-size:0.76rem; color:#64748b;">${cfg.sourceNote}</div>`;
+    return html;
+  };
 
-  // Planting Windows view
-  if (segment !== "TR") {
-    noteEl.innerHTML = `<strong>${segment} Planting Windows</strong> is not available yet. Data will be added when the schedule is confirmed.`;
+  if (view === "timeline-tr") {
+    const WEEK_TIMELINES = {
+      TR: {
+        title: "Timeline TR Segment",
+        sourceNote: 'Source: Excel sheet "Timeline TR" (TR Segment 2026-2027). Editable and synced to Supabase when saved.',
+        monthGroups: [
+          { label: "OCTOBER 2026",  span: 4 },
+          { label: "NOVEMBER 2026", span: 3 },
+          { label: "DECEMBER 2026", span: 4 },
+          { label: "MARCH 2027",    span: 4 },
+          { label: "APRIL 2027",    span: 4 },
+          { label: "MAY 2027",      span: 4 },
+          { label: "JUNE 2027",     span: 4 }
+        ],
+        weekLabels: ["W1","W2","W3","W4","W1","W2","W3","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4"]
+      },
+      HTR: {
+        title: "Timeline HTR Segment",
+        sourceNote: 'Source: Excel sheet "Timeline HTR" (HTR Segment 2026-2027). Editable and synced to Supabase when saved.',
+        monthGroups: [
+          { label: "JUNE 2026",     span: 4 },
+          { label: "JULY 2026",     span: 3 },
+          { label: "AUGUST 2026",   span: 4 },
+          { label: "SEPTEMBER 2026",span: 1 },
+          { label: "JANUARY 2027",  span: 4 },
+          { label: "FEBRUARY 2027", span: 4 },
+          { label: "MARCH 2027",    span: 4 }
+        ],
+        weekLabels: ["W1","W2","W3","W4","W1","W2","W3","W1","W2","W3","W4","W1","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4"]
+      },
+      TI: {
+        title: "Timeline TI Segment",
+        sourceNote: 'Source: Excel sheet "Timeline TI" (TI Segment 2026-2027). *Note: Excel col L header also uses March 2027. Editable and synced to Supabase when saved.',
+        monthGroups: [
+          { label: "DECEMBER 2026", span: 1 },
+          { label: "FEBRUARY 2027", span: 3 },
+          { label: "MARCH 2027",    span: 4 },
+          { label: "MARCH 2027*",   span: 4 },
+          { label: "APRIL 2027",    span: 4 },
+          { label: "MAY 2027",      span: 4 },
+          { label: "AUGUST 2027",   span: 4 },
+          { label: "OCTOBER 2027",  span: 4 },
+          { label: "NOVEMBER 2027", span: 4 },
+          { label: "DECEMBER 2027", span: 2 }
+        ],
+        weekLabels: ["W4","W1","W2","W3","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2","W3","W4","W1","W2"]
+      }
+    };
+
+    if (WEEK_TIMELINES[segment]) {
+      const cfg = WEEK_TIMELINES[segment];
+      const rows = tsGetRows(segment, "timeline").map(x => x.payload || {});
+      noteEl.innerHTML = `<strong>${cfg.title}</strong> (source: Excel "Timeline_TR_Segment_2026_2027.xlsx"). ${editMode ? '<span style="color:#0f766e;font-weight:700;">Edit mode ON</span>' : ''}`;
+      contentEl.innerHTML = editMode ? tsRenderEditableWeekTable(segment, cfg, tsGetRows(segment, "timeline")) : renderWeekTimeline({ ...cfg, rows });
+      return;
+    }
+
+    if (segment === "Rice" || editMode) {
+      if (segment !== "Rice") {
+        // Edit mode for segments without preset template (e.g., TI): allow simple editable rows too
+        noteEl.innerHTML = `<strong>Timeline ${segment} Segment — Editor</strong> ${editMode ? '<span style="color:#0f766e;font-weight:700;">Edit mode ON</span>' : ''}`;
+        const rows = tsGetRows(segment, "timeline");
+        if (!rows.length) {
+          contentEl.innerHTML = `<div style="padding:14px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; margin-bottom:10px;">No rows yet for ${segment}. Click "+ Add Row" to start (rows will use weekly columns like TR).</div>` + tsRenderEditableWeekTable(segment, { monthGroups: WEEK_TIMELINES.TR.monthGroups, weekLabels: WEEK_TIMELINES.TR.weekLabels, sourceNote: "Custom segment rows." }, rows);
+        } else {
+          contentEl.innerHTML = tsRenderEditableWeekTable(segment, { monthGroups: WEEK_TIMELINES.TR.monthGroups, weekLabels: WEEK_TIMELINES.TR.weekLabels, sourceNote: "Custom segment rows." }, rows);
+        }
+        return;
+      }
+      noteEl.innerHTML = `<strong>Timeline Rice Segment</strong> (source: Excel sheet "Timeline Rice" — Timeline_TR_Segment_2026_2027.xlsx). ${editMode ? '<span style="color:#0f766e;font-weight:700;">Edit mode ON</span>' : ''}`;
+      if (editMode) { contentEl.innerHTML = tsRenderEditableRiceTable(tsGetRows("Rice", "timeline")); return; }
+      const months = ["Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr"];
+      const yearGroups = [
+        { label: "2026", span: 3 },
+        { label: "2027", span: 12 },
+        { label: "2028", span: 4 }
+      ];
+      const seasonGroups = [
+        { label: "WE2026/2027 (2nd/4th Season)", span: 3, bg: "#dbeafe", color: "#1e3a8a" },
+        { label: "DS2027 (1st Season / Mid-Year)", span: 7, bg: "#dcfce7", color: "#166534" },
+        { label: "WE2027/2028 (Next Cycle)", span: 6, bg: "#fef3c7", color: "#92400e" },
+        { label: "Varieties Release", span: 1, bg: "#ede9fe", color: "#5b21b6" },
+        { label: "Seed Receive on Region", span: 2, bg: "#fce7f3", color: "#9d174d" }
+      ];
+      const rows = [
+        { type:"HYBRID", stage:"Stage 5 Mix", activity:"JCH, Winai, CNS", m:["","","","","","","","Stage 5 Planting 1st season","","","","","","","","","","",""] },
+        { type:"", stage:"Stage 6 Mix", activity:"JCH, Winai, CNS", m:["","","","","","","","","","","","","","Stage 6 Mix planting 1st season","","","","",""] },
+        { type:"", stage:"Stage 6 Registrasi", activity:"Winai, JCH", m:["","","","","","","","Planting","","","","","","","","","","",""] },
+        { type:"", stage:"Stage 6.2", activity:"Winai, JCH", m:["","","","","","","","","","","","","","Stage 6.2 planting 1st season","","","","",""] },
+        { type:"", stage:"Stage 7 (PoT)", activity:"Agronomy Trial NK2133", m:["","Planting 4th season","","","","","","","","","","","","","","","","",""] },
+        { type:"", stage:"Stage 7 (PoT)", activity:"CHT (NK2133)", m:["","Planting 4th season","","","","","","","","","","","","","","","","",""] },
+        { type:"", stage:"Stage 7 (PoT)", activity:"Ustilago & Spray program", m:["","Planting 2nd season","","","","","","","","","","","","","","","","",""] },
+        { type:"", stage:"Stage 7 (PoT)", activity:"Agronomy Trial Winai 501", m:["","","","","","","","","1st Planting","","","","","2nd Planting","","","","",""] },
+        { type:"", stage:"Stage 7 (PoT)", activity:"CHT (Winai 501)", m:["","","","","","","","","1st Planting","","","","","2nd Planting","","","","",""] },
+        { type:"INBRED", stage:"Stage 4", activity:"IRRI", m:["","Stage 4 Planting 2nd season","","","","","","","","","","","","","","","","",""] },
+        { type:"", stage:"Stage 5", activity:"IRRI", m:["","","","","","","","","","","","","","Stage 5 Planting 1st season","","","","",""] },
+        { type:"KEY EVENTS", stage:"Regulatory", activity:"HPC & IPC", m:["","","","","","","","","HPC & IPC","","","","","","","","","",""] },
+        { type:"", stage:"Regulatory", activity:"Varieties Releases", m:["","","","","","","","","","","","","Sidang","","","","","",""] },
+        { type:"", stage:"Field Event", activity:"Rice Tour", m:["","","","","1st Rice Tour","","","","","","2nd Rice Tour","","","","","","1st Rice Tour","",""] },
+        { type:"", stage:"Field Event", activity:"FGD IRRI", m:["","","","","1st FGD IRRI","","","","","","1st FGD Winai","","","","","","2nd FGD IRRI & Winai","",""] },
+        { type:"", stage:"Seed Supply", activity:"Seed receive on Region", m:["","Seed","","","","","","Seed","","","","","","Seed","","","","",""] }
+      ];
+      const pill = (text) => {
+        if (!text) return "";
+        const t = String(text).toLowerCase();
+        let bg="#e0f2fe", fg="#075985";
+        if (t.includes("plant")) { bg="#dcfce7"; fg="#166534"; }
+        else if (t.includes("hpc") || t.includes("ipc") || t.includes("sidang")) { bg="#ede9fe"; fg="#5b21b6"; }
+        else if (t.includes("tour") || t.includes("fgd")) { bg="#fef3c7"; fg="#92400e"; }
+        else if (t.includes("seed")) { bg="#dbeafe"; fg="#1e40af"; }
+        return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:${bg};color:${fg};font-size:0.68rem;font-weight:700;white-space:nowrap;">${text}</span>`;
+      };
+      const prepActivities = ["Create Protocol","Create TMR","Export Planting Plan","Transfer to EzCapture","Seeds Ready to deliver","Seeds Received"];
+      let html = `<div class="table-wrap"><table class="std-table" style="min-width:1700px; font-size:0.72rem; border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th colspan="3" style="text-align:center;background:#003875;color:#fff;border:1px solid #dbe3ef;">DETAILS</th>
+            ${seasonGroups.map(s => `<th colspan="${s.span}" style="text-align:center;background:${s.bg};color:${s.color};border:1px solid #dbe3ef;font-size:0.68rem;">${s.label}</th>`).join("")}
+          </tr>
+          <tr>
+            <th rowspan="2" style="background:#eaf2fb;color:#003875;border:1px solid #dbe3ef;min-width:90px;">Type</th>
+            <th rowspan="2" style="background:#eaf2fb;color:#003875;border:1px solid #dbe3ef;min-width:140px;">Stage</th>
+            <th rowspan="2" style="background:#eaf2fb;color:#003875;border:1px solid #dbe3ef;min-width:220px;">Trial / Activity</th>
+            ${yearGroups.map(y => `<th colspan="${y.span}" style="text-align:center;background:#0a4f93;color:#fff;border:1px solid #dbe3ef;">${y.label}</th>`).join("")}
+          </tr>
+          <tr>
+            ${months.map(mo => `<th style="text-align:center;background:#eaf2fb;color:#003875;border:1px solid #dbe3ef;min-width:56px;">${mo}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>`;
+      const riceItems = tsGetRows("Rice", "timeline").map(x => x.payload || {});
+      riceItems.forEach((r, idx) => {
+        const isPrep = prepActivities.includes(String(r.activity || ""));
+        const isSeasonKey = String(r.activity || "").startsWith("SEASON KEY:");
+        const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+        html += `<tr style="background:${isSeasonKey?'#f1f5f9':rowBg};">
+          <td style="border:1px solid #e5e7eb;font-weight:700;color:#003875;">${tsEsc(r.type || (isPrep?'PREP':(isSeasonKey?'SEASON':'')))}</td>
+          <td style="border:1px solid #e5e7eb;color:${isPrep||isSeasonKey?'#64748b':'inherit'};">${tsEsc(r.stage || (isPrep||isSeasonKey?'—':''))}</td>
+          <td style="border:1px solid #e5e7eb;">${isPrep ? `<em>${tsEsc(r.activity)}</em>` : `<strong>${tsEsc(r.activity||'')}</strong>`}</td>
+          ${(r.m||[]).map(v => `<td style="text-align:center;border:1px solid #e5e7eb;${v?'background:#f0fdf4;':''}">${pill(v)}</td>`).join("")}
+        </tr>`;
+      });
+      html += `</tbody></table></div>`;
+      html += `<div style="margin-top:8px; font-size:0.76rem; color:#64748b;">Source: Excel sheet "Timeline Rice" (Timeline_TR_Segment_2026_2027.xlsx). Planting windows shown by month as in source.</div>`;
+      contentEl.innerHTML = html;
+      return;
+    }
+
+    noteEl.innerHTML = `<strong>Timeline (${segment} Segment)</strong> is not available yet. Data will be added when the schedule is confirmed.`;
     contentEl.innerHTML = `
       <div style="padding:18px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:#475569;">
-        <strong>No planting window data for ${segment} yet.</strong><br>
-        Please select <strong>TR</strong> to view the available Planting Windows (TR Segment).
+        <strong>No timeline data for ${segment} yet.</strong><br>
+        Please select <strong>TR</strong>, <strong>HTR</strong>, or <strong>Rice</strong> to view the available Timeline Segment.
       </div>`;
     return;
   }
 
-  noteEl.innerHTML = `<strong>Planting Windows - TR Segment</strong> (source: Timeline TR Segment 2026-2027). Showing regional planting schedule for the TR segment.`;
+  // Planting Windows view (editable & stored in Supabase)
+  const pRows = tsGetRows(segment, "planting");
+  if (editMode) {
+    noteEl.innerHTML = `<strong>Planting Windows - ${segment} Segment</strong> <span style="color:#0f766e;font-weight:700;">Edit mode ON</span>`;
+    contentEl.innerHTML = tsRenderEditablePlantingTable(pRows);
+    return;
+  }
+  if (segment === "Rice" && !pRows.length) {
+    noteEl.innerHTML = `<strong>Rice Planting Windows</strong> are shown in the monthly <strong>Timeline</strong> view (source: Excel "Timeline Rice").`;
+    contentEl.innerHTML = `
+      <div style="padding:18px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:#475569;">
+        <strong>Rice planting schedule is available in Timeline view.</strong><br>
+        Switch <strong>View</strong> to <strong>Timeline</strong> and keep <strong>Segment = Rice</strong> to see the Rice planting timeline by month (or turn on <strong>Edit mode</strong> to create custom rows here).
+      </div>`;
+    return;
+  }
+  if (!pRows.length) {
+    noteEl.innerHTML = `<strong>${segment} Planting Windows</strong> is not available yet. Data will be added when the schedule is confirmed.`;
+    contentEl.innerHTML = `
+      <div style="padding:18px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:#475569;">
+        <strong>No planting window data for ${segment} yet.</strong><br>
+        Please select <strong>TR</strong> to view the available Planting Windows (TR Segment), or enable <strong>Edit mode</strong> to add rows.
+      </div>`;
+    return;
+  }
+
+  noteEl.innerHTML = `<strong>Planting Windows - ${segment} Segment</strong> (synced via Supabase when saved).`;
   let html = `<div class="table-wrap"><table class="std-table">
     <thead>
       <tr>
         <th>Region</th>
-        <th>1st TR Planting</th>
+        <th>1st Planting</th>
         <th>Planting Window End Date</th>
         <th>Harvest Time</th>
       </tr>
     </thead>
     <tbody>`;
-  PLANTING_WINDOWS_TR.forEach(r => {
+  pRows.forEach(item => {
+    const r = item.payload || {};
     html += `<tr>
-      <td><strong>${r.label}</strong></td>
-      <td>${r.firstPlanting}</td>
-      <td>${r.endDate}</td>
-      <td>${r.harvestTime}</td>
+      <td><strong>${tsEsc(r.label || r.region || "")}</strong></td>
+      <td>${tsEsc(r.firstPlanting || "")}</td>
+      <td>${tsEsc(r.endDate || "")}</td>
+      <td>${tsEsc(r.harvestTime || "")}</td>
     </tr>`;
   });
   html += `</tbody></table></div>`;
-  html += `<div style="margin-top:10px; font-size:0.76rem; color:#64748b;">Note: TI and HTR planting windows are planned but not yet implemented.</div>`;
+  html += `<div style="margin-top:10px; font-size:0.76rem; color:#64748b;">Enable Edit mode to modify, add, or delete planting window rows and save them to Supabase.</div>`;
   contentEl.innerHTML = html;
 }
 
@@ -2259,7 +2951,7 @@ function renderTimelineSegment() {
    ============================================================ */
 const TP_STORAGE_KEY = "techag_plan_schedule_v1";
 const TP_PROFILE_KEY = "techag_plan_profile_v1";
-const TP_ROLES = { lead: "Technical Agronomy Lead", associate: "Technical Agronomy Associate" };
+const TP_ROLES = { lead: "Technical Agronomy Lead", associate: "Technical Agronomy Associate", dsa: "DSA (Data System Analyst)" };
 const TP_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const TP_SQL_TEXT = [
   "create table if not exists public.techag_plans (",
@@ -2349,14 +3041,34 @@ function tpLoadLocal() {
     if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) TP_PLANS = arr.map(tpNormalizeRow); }
   } catch (e) { TP_PLANS = []; }
 }
+function tpNormalizeRole(role) {
+  if (role === "associate" || role === "dsa" || role === "lead") return role;
+  return "lead";
+}
 function tpGetProfile() {
-  const role = document.getElementById("tp-role").value;
+  const role = tpNormalizeRole(document.getElementById("tp-role").value);
   return {
-    role: role === "associate" ? "associate" : "lead",
+    role,
     name: document.getElementById("tp-name").value.trim(),
     region: document.getElementById("tp-region").value,
     scope: document.getElementById("tp-scope").value
   };
+}
+function tpIsLeadLike(role) {
+  const r = tpNormalizeRole(role);
+  return r === "lead" || r === "dsa";
+}
+function tpCanEditGlobal(role) {
+  // Per user request: Lead & DSA can edit everything; Associate can edit only TechAg Plan Schedule tab.
+  let r = role;
+  if (!r) {
+    const sel = document.getElementById("tp-role");
+    if (sel && sel.value) r = sel.value;
+    if (!r) {
+      try { const saved = JSON.parse(localStorage.getItem(TP_PROFILE_KEY) || "null"); if (saved && saved.role) r = saved.role; } catch (e) {}
+    }
+  }
+  return tpIsLeadLike(r || "lead");
 }
 function tpSaveProfile() {
   try { localStorage.setItem(TP_PROFILE_KEY, JSON.stringify(tpGetProfile())); } catch (e) {}
@@ -2406,7 +3118,7 @@ function tpAssociateDoneInfo(mondayIso, personName, region, extraDayLabel) {
 function tpPlanCreationScheduleInfo(role, dateObj) {
   const now = dateObj || new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (role === "lead") {
+  if (tpIsLeadLike(role)) {
     const dom = today.getDate();
     const ok = dom >= 1 && dom <= TP_MONTH_FIRST_DAYS;
     const start = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -2424,19 +3136,60 @@ function tpPlanCreationScheduleInfo(role, dateObj) {
 function tpGetPlanMeta(row) {
   const raw = String(row && row.details || "");
   const m = raw.match(/^\[\[TPM\]\]([\s\S]*?)\[\[\/TPM\]\]/);
-  if (!m) return { c: "", o: false };
+  if (!m) return { c: "", o: false, cat: "" };
   try {
     const j = JSON.parse(m[1]);
-    return { c: String(j.c || ""), o: !!j.o };
-  } catch (e) { return { c: "", o: false }; }
+    return { c: String(j.c || ""), o: !!j.o, cat: String(j.cat || "") };
+  } catch (e) { return { c: "", o: false, cat: "" }; }
 }
 function tpGetPlanUserDetails(row) {
   return String(row && row.details || "").replace(/^\[\[TPM\]\][\s\S]*?\[\[\/TPM\]\]\r?\n?/, "");
 }
+function tpGetPlanCategory(row) {
+  const meta = tpGetPlanMeta(row);
+  if (meta.cat) return tpNormalizeActivityCategory(meta.cat);
+  // backward compat: old plans had no category; infer from linked doc if any
+  const linkedDoc = TP_PLANS.find(x => x.kind === "doc" && tpGetDocInfo(x).linkedPlanId === String(row.id));
+  if (linkedDoc) return tpNormalizeActivityCategory(tpGetDocInfo(linkedDoc).category || "Others");
+  return "";
+}
+function tpPlanCategoryBadge(row) {
+  const cat = tpGetPlanCategory(row);
+  if (!cat) return `<span class="tp-badge" style="background:#fff7ed;color:#9a3412;border:1px solid #fdba74;">No Category</span>`;
+  const colors = {
+    "SLC":"#fee2e2;color:#b91c1c",
+    "Trial":"#e0f2fe;color:#075985",
+    "Marketing Activity":"#fef3c7;color:#92400e",
+    "Commercial Activity":"#dbeafe;color:#1d4ed8",
+    "Commercial Request Trial":"#ede9fe;color:#6b21a8",
+    "Microsegment":"#cffafe;color:#155e75",
+    "Special Project":"#fce7f3;color:#9d174d",
+    "Crop Tour":"#dcfce7;color:#166534",
+    "Training":"#ede9fe;color:#6b21a8",
+    "Meeting":"#f1f5f9;color:#334155",
+    "Administration":"#e2e8f0;color:#334155",
+    "Commercial Support":"#dbeafe;color:#1d4ed8",
+    "Marketing Support":"#fef3c7;color:#92400e",
+    "Seed Development":"#dcfce7;color:#166534",
+    "Others":"#f1f5f9;color:#475569"
+  };
+  const style = colors[cat] || colors["Others"];
+  return `<span class="tp-badge" style="background:${style.split(';')[0]};${style.includes(';')?style.split(';').slice(1).join(';'):''}">${tpEsc(cat)}</span>`;
+}
 function tpEncodePlanDetails(userText, meta) {
   const clean = String(userText || "").trim();
-  if (!meta || !meta.c) return clean;
-  return "[[TPM]]" + JSON.stringify({ c: meta.c, o: !!meta.o }) + "[[/TPM]]" + (clean ? "\n" + clean : "");
+  const hasMeta = meta && (meta.c || meta.o || meta.cat || meta.dur);
+  if (!hasMeta) return clean;
+  const payload = {};
+  if (meta.c) payload.c = meta.c;
+  if (meta.o) payload.o = !!meta.o;
+  if (meta.cat) payload.cat = String(meta.cat);
+  if (meta.dur) payload.dur = String(meta.dur).trim();
+  return "[[TPM]]" + JSON.stringify(payload) + "[[/TPM]]" + (clean ? "\n" + clean : "");
+}
+function tpGetPlanDuration(row) {
+  const meta = tpGetPlanMeta(row);
+  return meta && meta.dur ? String(meta.dur).trim() : "";
 }
 function tpPlanOffScheduleBadge(it) {
   const m = tpGetPlanMeta(it);
@@ -2448,7 +3201,7 @@ function tpPlanOffScheduleBadge(it) {
 function tpGetCurrentCycle(role, personNameOverride, regionOverride) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (role === "lead") {
+  if (tpIsLeadLike(role)) {
     const ym = today.getFullYear() + "-" + tpPad(today.getMonth() + 1);
     const w = tpLeadDoneWindowInfo(ym, today);
     const daysLeft = Math.round((w.startDay - today) / 86400000);
@@ -2480,14 +3233,17 @@ function tpGetCurrentCycle(role, personNameOverride, regionOverride) {
 
 function configureTechAgRoleForm() {
   const role = tpGetProfile().role;
-  const isLead = role === "lead";
+  const isLead = tpIsLeadLike(role);
+  const roleLabel = TP_ROLES[role] || role;
   document.getElementById("tp-month-wrap").style.display = isLead ? "" : "none";
   document.getElementById("tp-week-wrap").style.display = isLead ? "none" : "";
   document.getElementById("tp-day-wrap").style.display = isLead ? "none" : "";
-  document.getElementById("tp-form-title").textContent = isLead ? "Create Monthly Schedule Plan (Technical Agronomy Lead)" : "Create Weekly Schedule Plan (Technical Agronomy Associate)";
+  const durWrap = document.getElementById("tp-duration-wrap");
+  if (durWrap) durWrap.style.display = isLead ? "none" : "";
+  document.getElementById("tp-form-title").textContent = isLead ? `Create Monthly Schedule Plan (${roleLabel})` : "Create Weekly Schedule Plan (Technical Agronomy Associate)";
   document.getElementById("tp-form-sub").textContent = isLead
-    ? "Rule: create monthly plans on days 1–5 of the month; submit Done List in the last 5 days of the month. Saving a new plan outside days 1–5 is tagged Off-Schedule Plan."
-    : "Rule: create weekly plans every Monday; submit Done List on Friday (shifts to Saturday/Sunday if your plans run into the weekend). Saving a new plan on a non-Monday is tagged Off-Schedule Plan.";
+    ? "Rule: create monthly plans on days 1-5 of the month; submit Done List in the last 5 days of the month. Saving a new plan outside days 1-5 is tagged Off-Schedule Plan."
+    : "Rule: create weekly plans every Monday; submit Done List on Friday (shifts to Saturday/Sunday if your plans run into the weekend). Saving a new plan on a non-Monday is tagged Off-Schedule Plan. Add activity duration (e.g., 07:00-10:00) for each plan.";
   document.getElementById("tp-title").placeholder = isLead
     ? "e.g., Review TR protocol readiness & regional alignment"
     : "e.g., Conduct microsegment field visit & farmer interview";
@@ -2517,6 +3273,9 @@ function onTechAgRoleChange() {
   configureTechAgRoleForm();
   document.getElementById("tp-period-filter").value = "ALL";
   refreshTechAgUI();
+  if (typeof applyGlobalRolePermissions === "function") applyGlobalRolePermissions();
+  if (typeof renderTable === "function") renderTable();
+  if (typeof renderGridDashboard === "function") renderGridDashboard();
 }
 const TP_NAME_REG_KEY = "techag_name_registry_v1";
 let TP_NAME_REGISTRY = null;
@@ -2531,7 +3290,7 @@ function tpGetNameRegistry() {
       raw.forEach(it => {
         if (it && typeof it.name === "string" && it.name.trim()) {
           const nm = it.name.trim().replace(/\s+/g, " ");
-          TP_NAME_REGISTRY.push({ name: nm, region: String(it.region || ""), role: it.role === "associate" ? "associate" : "lead" });
+          TP_NAME_REGISTRY.push({ name: nm, region: String(it.region || ""), role: tpNormalizeRole(it.role) });
         }
       });
     }
@@ -2544,7 +3303,7 @@ function tpSaveNameRegistry() {
 function tpRememberTechAgName(name, region, role) {
   const clean = String(name || "").trim().replace(/\s+/g, " ");
   if (!clean) return clean;
-  const r = role === "associate" ? "associate" : "lead";
+  const r = tpNormalizeRole(role);
   const reg = tpGetNameRegistry();
   const found = reg.find(x => x.role === r && x.name.toLowerCase() === clean.toLowerCase());
   if (found) {
@@ -2709,6 +3468,10 @@ function resetTechAgPlanForm() {
   document.getElementById("tp-title").value = "";
   document.getElementById("tp-details").value = "";
   document.getElementById("tp-priority").value = "Medium";
+  const catEl = document.getElementById("tp-category");
+  if (catEl) catEl.value = "";
+  const durEl = document.getElementById("tp-duration");
+  if (durEl) durEl.value = "";
   document.getElementById("tp-day").value = "Flexible";
   document.getElementById("tp-save-btn").textContent = "+ Add Plan";
   document.getElementById("tp-cancel-edit-btn").style.display = "none";
@@ -2804,11 +3567,14 @@ async function saveTechAgPlanFromForm() {
   tpRememberTechAgName(p.name, p.region, p.role);
   const title = document.getElementById("tp-title").value.trim();
   if (!title) { alert("Please enter a Plan / To-Do Activity."); document.getElementById("tp-title").focus(); return; }
+  const category = (document.getElementById("tp-category") ? document.getElementById("tp-category").value : "").trim();
+  if (!category) { alert("Please select an Activity Category."); if (document.getElementById("tp-category")) document.getElementById("tp-category").focus(); return; }
   const priority = document.getElementById("tp-priority").value;
   const userDetails = document.getElementById("tp-details").value.trim();
+  const duration = (document.getElementById("tp-duration") ? document.getElementById("tp-duration").value : "").trim();
   let periodType, periodKey, periodLabel, dayLabel = "";
 
-  if (p.role === "lead") {
+  if (tpIsLeadLike(p.role)) {
     const ym = document.getElementById("tp-month").value;
     if (!/^\d{4}-\d{2}$/.test(ym)) { alert("Please select a valid Plan Month."); return; }
     periodType = "monthly"; periodKey = ym; periodLabel = tpFmtLongMonth(ym);
@@ -2831,7 +3597,9 @@ async function saveTechAgPlanFromForm() {
     if (idx !== -1) {
       const prevMeta = tpGetPlanMeta(TP_PLANS[idx]);
       // Editing preserves original creation schedule status
-      const details = tpEncodePlanDetails(userDetails, prevMeta);
+      const nextMeta = Object.assign({}, prevMeta, { cat: category });
+      if (duration) nextMeta.dur = duration; else delete nextMeta.dur;
+      const details = tpEncodePlanDetails(userDetails, nextMeta);
       TP_PLANS[idx] = Object.assign({}, TP_PLANS[idx], { role: p.role, person_name: p.name, region: p.region, period_type: periodType, period_key: periodKey, period_label: periodLabel, day_label: dayLabel, title, details, priority, updated_at: nowIso });
       const ok = await tpUpsertRows([TP_PLANS[idx]]);
       if (ok === false) return;
@@ -2850,7 +3618,7 @@ async function saveTechAgPlanFromForm() {
       );
       if (!proceed) return;
     }
-    const details = tpEncodePlanDetails(userDetails, { c: todayIso, o: isOff });
+    const details = tpEncodePlanDetails(userDetails, { c: todayIso, o: isOff, cat: category, dur: duration });
     const rec = {
       id: "tp-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
       kind: "plan", role: p.role, person_name: p.name, region: p.region,
@@ -2878,6 +3646,9 @@ function editTechAgPlan(id) {
   document.getElementById("tp-week-start").value = item.period_key;
   document.getElementById("tp-day").value = item.day_label || "Flexible";
   document.getElementById("tp-priority").value = item.priority || "Medium";
+  document.getElementById("tp-category").value = tpGetPlanCategory(item) || "";
+  const durEl = document.getElementById("tp-duration");
+  if (durEl) durEl.value = tpGetPlanDuration(item) || "";
   document.getElementById("tp-title").value = item.title;
   document.getElementById("tp-details").value = tpGetPlanUserDetails(item);
   document.getElementById("tp-save-btn").textContent = "Update Plan";
@@ -2914,7 +3685,7 @@ async function submitTechAgDoneList() {
   if (!cycle.isDoneDay) {
     const todayStr = tpFmtShort(new Date());
     let ruleLine = "";
-    if (p.role === "associate") {
+    if (!tpIsLeadLike(p.role)) {
       ruleLine = cycle.isWeekendShift
         ? "Because you have weekend plans this week, your Done List day moves from Friday to " + cycle.doneDayName + " (" + tpFmtShort(cycle.doneDate) + ")."
         : "Associate Done List day is Friday (" + tpFmtShort(cycle.doneDate) + ").";
@@ -2936,7 +3707,7 @@ async function submitTechAgDoneList() {
   const rec = {
     id: "sub-" + p.role + "-" + cycle.periodKey + "-" + safeName + "-" + p.region,
     kind: "submission", role: p.role, person_name: p.name, region: p.region,
-    period_type: p.role === "lead" ? "monthly" : "weekly", period_key: cycle.periodKey,
+    period_type: tpIsLeadLike(p.role) ? "monthly" : "weekly", period_key: cycle.periodKey,
     period_label: cycle.periodLabel, day_label: "", title: "Done List - " + cycle.periodLabel,
     details: JSON.stringify(payload), priority: "Medium", status: "Submitted",
     done_at: new Date().toISOString(), updated_at: new Date().toISOString()
@@ -2946,7 +3717,7 @@ async function submitTechAgDoneList() {
   await tpUpsertRows([rec]);
   refreshTechAgUI();
   const timingNote = cycle.isDoneDay
-    ? "On schedule (" + (p.role === "lead" ? "month-end window" : cycle.doneDayName) + ")."
+    ? "On schedule (" + (tpIsLeadLike(p.role) ? "month-end window" : cycle.doneDayName) + ")."
     : "OFF-SCHEDULE: submitted outside your scheduled window and flagged for monitoring.";
   alert("Done List submitted!\n" + cycle.periodLabel + " — " + doneItems.length + " of " + myItems.length + " plans completed.\n" + timingNote);
 }
@@ -2973,13 +3744,13 @@ function refreshTechAgUI() {
       : `<span class="tp-badge" style="background:#f1f5f9;color:#475569;font-size:0.75rem;padding:5px 10px;">Plan Window opens: ${tpEsc(tpFmtShort(pSched.nextOpen))}</span>`;
     let doneBadge = "";
     if (cycle.isDoneDay) {
-      doneBadge = `<span class="tp-badge" style="background:#dcfce7;color:#166534;font-size:0.75rem;padding:5px 10px;">${p.role === "lead" ? "Done List Window OPEN today" : "Today is your Done List Day (" + tpEsc(cycle.doneDayName) + ")!"}</span>`;
+      doneBadge = `<span class="tp-badge" style="background:#dcfce7;color:#166534;font-size:0.75rem;padding:5px 10px;">${tpIsLeadLike(p.role) ? "Done List Window OPEN today" : "Today is your Done List Day (" + tpEsc(cycle.doneDayName) + ")!"}</span>`;
     } else {
-      const lbl = p.role === "lead" ? "Done List window" : "Your Done List";
-      const daysTxt = p.role === "lead" ? "opens in " + cycle.daysLeft + "d" : "in " + cycle.daysLeft + " day" + (cycle.daysLeft === 1 ? "" : "s");
-      doneBadge = `<span class="tp-badge" style="background:#e0f2fe;color:#075985;font-size:0.75rem;padding:5px 10px;">${lbl}: ${tpEsc(p.role === "lead" ? tpFmtShort(cycle.doneStartDate) : tpFmtShort(cycle.doneDate))} (${daysTxt})</span>`;
+      const lbl = tpIsLeadLike(p.role) ? "Done List window" : "Your Done List";
+      const daysTxt = tpIsLeadLike(p.role) ? "opens in " + cycle.daysLeft + "d" : "in " + cycle.daysLeft + " day" + (cycle.daysLeft === 1 ? "" : "s");
+      doneBadge = `<span class="tp-badge" style="background:#e0f2fe;color:#075985;font-size:0.75rem;padding:5px 10px;">${lbl}: ${tpEsc(tpIsLeadLike(p.role) ? tpFmtShort(cycle.doneStartDate) : tpFmtShort(cycle.doneDate))} (${daysTxt})</span>`;
     }
-    const desc = p.role === "lead"
+    const desc = tpIsLeadLike(p.role)
       ? `<div><strong>Rule &mdash; Plan:</strong> Days <strong>1&ndash;5</strong> of each month.</div>
          <div style="margin-top:2px;"><strong>Rule &mdash; Done List:</strong> <strong>Last 5 days</strong> of each month (${tpEsc(tpFmtShort(cycle.doneStartDate))} &ndash; ${tpEsc(tpFmtShort(cycle.doneDate))}).</div>
          <div style="margin-top:3px; font-size:0.73rem; color:#4f46e5;">Plans or Done Lists outside these windows show an <strong>Off-Schedule</strong> warning &amp; are flagged in monitoring.</div>`
@@ -3028,7 +3799,7 @@ function refreshTechAgUI() {
 
   cycHtml += `<div style="max-height:210px; overflow:auto; border:1px solid #f1f5f9; border-radius:8px; padding:4px; margin-bottom:10px;">`;
   if (!myCycleItems.length) {
-    cycHtml += `<div style="font-size:0.8rem; color:#64748b; padding:10px;">No plans in this current cycle yet. Add your ${p.role === "lead" ? "monthly" : "weekly"} plan on the left.</div>`;
+    cycHtml += `<div style="font-size:0.8rem; color:#64748b; padding:10px;">No plans in this current cycle yet. Add your ${tpIsLeadLike(p.role) ? "monthly" : "weekly"} plan on the left.</div>`;
   } else {
     myCycleItems.forEach(it => {
       const isDone = it.status === "Done";
@@ -3036,13 +3807,13 @@ function refreshTechAgUI() {
         <input type="checkbox" style="margin-top:2px;" ${isDone ? "checked" : ""} onchange="toggleTechAgPlanDone('${it.id}', this.checked)" />
         <span style="flex:1;">
           <span style="${isDone ? 'text-decoration:line-through;color:#64748b;' : 'color:#0f172a;font-weight:600;'}">${tpEsc(it.title)}</span>
-          <span style="display:block;font-size:0.7rem;color:#64748b;">${tpEsc(it.person_name)} (${tpEsc(it.region)})${it.day_label && it.day_label !== 'Flexible' ? ' &bull; ' + tpEsc(it.day_label) : ''}${isDone && it.done_at ? ' &bull; Done: ' + tpEsc(tpFmtDateTime(it.done_at)) : ''}${tpGetPlanMeta(it).o ? ' <span style="color:#991b1b;font-weight:700;">&bull; Off-Schedule</span>' : ''}</span>
+          <span style="display:block;font-size:0.7rem;color:#64748b;">${tpEsc(it.person_name)} (${tpEsc(it.region)})${it.day_label && it.day_label !== 'Flexible' ? ' &bull; ' + tpEsc(it.day_label) : ''}${tpGetPlanDuration(it) ? ' &bull; ' + tpEsc(tpGetPlanDuration(it)) : ''}${isDone && it.done_at ? ' &bull; Done: ' + tpEsc(tpFmtDateTime(it.done_at)) : ''}${tpGetPlanMeta(it).o ? ' <span style="color:#991b1b;font-weight:700;">&bull; Off-Schedule</span>' : ''}</span>
         </span>
       </label>`;
     });
   }
   cycHtml += `</div>`;
-  const submitLabel = p.role === "lead"
+  const submitLabel = tpIsLeadLike(p.role)
     ? `Submit Done List (${tpFmtShort(cycle.doneStartDate)} – ${tpFmtShort(cycle.doneDate)})`
     : `Submit Done List (${cycle.doneDayName} ${tpFmtShort(cycle.doneDate)})`;
   cycHtml += `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -3106,11 +3877,11 @@ function renderTechAgPlansBoard() {
   if (statusVal === "Open") items = items.filter(x => x.status !== "Done");
 
   const scopeDesc = p.scope === "mine" ? (p.name ? `My plans (${tpEsc(p.name)} &bull; ${tpEsc(p.region)})` : `My plans (filtered by region ${tpEsc(p.region)} &mdash; enter Name to narrow further)`) : `All plans for ${tpEsc(TP_ROLES[p.role])}`;
-  document.getElementById("tp-board-sub").innerHTML = `${scopeDesc}. Check the box when a plan is done, then submit the Done List ${p.role === "lead" ? "in the last 5 days of the month" : "on Friday (or your last planned day on Sat/Sun if working on the weekend)"}.`;
+  document.getElementById("tp-board-sub").innerHTML = `${scopeDesc}. Check the box when a plan is done, then submit the Done List ${tpIsLeadLike(p.role) ? "in the last 5 days of the month" : "on Friday (or your last planned day on Sat/Sun if working on the weekend)"}.`;
 
   if (!items.length) {
     board.innerHTML = `<div style="padding:24px; text-align:center; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:#475569; font-size:0.86rem;">
-      <strong>No schedule plans to show.</strong><br>Add a ${p.role === "lead" ? "Monthly" : "Weekly"} plan using the form above, or adjust Period / Status filters or switch Plans Displayed to "All Plans (Selected Role)".
+      <strong>No schedule plans to show.</strong><br>Add a ${tpIsLeadLike(p.role) ? "Monthly" : "Weekly"} plan using the form above, or adjust Period / Status filters or switch Plans Displayed to "All Plans (Selected Role)".
     </div>`;
     return;
   }
@@ -3120,7 +3891,7 @@ function renderTechAgPlansBoard() {
   const keys = Object.keys(groups).sort();
 
   let html = "";
-  if (p.role === "lead") {
+  if (tpIsLeadLike(p.role)) {
     keys.forEach(k => {
       const list = groups[k].slice().sort((a, b) => a.priority.localeCompare(b.priority) || String(a.updated_at).localeCompare(String(b.updated_at)));
       const done = list.filter(x => x.status === "Done").length;
@@ -3140,6 +3911,7 @@ function renderTechAgPlansBoard() {
             ${tpGetPlanUserDetails(it) ? `<div style="font-size:0.78rem;color:#475569;margin-top:2px;">${tpEsc(tpGetPlanUserDetails(it))}</div>` : ""}
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:5px;">
               <span class="tp-badge" style="background:#e0f2fe;color:#075985;">${tpEsc(it.person_name)} &bull; ${tpEsc(it.region)}</span>
+              ${tpPlanCategoryBadge(it)}
               ${tpPriorityBadge(it.priority)}
               ${tpPlanOffScheduleBadge(it)}
               ${isDone ? `<span class="tp-badge" style="background:#dcfce7;color:#166534;">Done: ${tpEsc(tpFmtDateTime(it.done_at))}</span>` : '<span class="tp-badge" style="background:#f1f5f9;color:#475569;">Planned</span>'}
@@ -3197,12 +3969,14 @@ function renderTechAgPlansBoard() {
 
 function tpRenderWeekMiniCard(it) {
   const isDone = it.status === "Done";
+  const cat = tpGetPlanCategory(it);
   return `<div class="tp-mini-card ${isDone ? "done" : ""}">
     <div style="display:flex; align-items:flex-start; gap:5px;">
       <input type="checkbox" style="margin-top:1px;cursor:pointer;flex-shrink:0;" ${isDone ? "checked" : ""} onchange="toggleTechAgPlanDone('${it.id}', this.checked)" title="Mark as Done" />
       <div style="font-weight:700; line-height:1.25; ${isDone ? 'text-decoration:line-through;color:#15803d;' : 'color:#0f172a;'}">${tpEsc(it.title)}</div>
     </div>
-    <div style="font-size:0.65rem; color:#475569; margin-top:4px;">${tpEsc(it.person_name)} &bull; ${tpEsc(it.region)}</div>
+    <div style="font-size:0.65rem; color:#475569; margin-top:4px;">${tpEsc(it.person_name)} &bull; ${tpEsc(it.region)}${tpGetPlanDuration(it) ? ` &bull; <span style="color:#0f766e;font-weight:700;">${tpEsc(tpGetPlanDuration(it))}</span>` : ""}</div>
+    ${cat ? `<div style="margin-top:3px;">${tpPlanCategoryBadge(it)}</div>` : `<div style="margin-top:3px;"><span class="tp-badge" style="background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:0.56rem;padding:1px 4px;">No Category</span></div>`}
     ${tpGetPlanMeta(it).o ? '<div style="margin-top:3px;"><span class="tp-badge" style="background:#fee2e2;color:#991b1b;font-size:0.56rem;padding:1px 4px;" title="Plan created outside Monday schedule">Off-Schedule</span></div>' : ""}
     ${tpGetPlanUserDetails(it) ? `<div style="font-size:0.65rem; color:#64748b; margin-top:2px;">${tpEsc(tpGetPlanUserDetails(it))}</div>` : ""}
     ${tpGetPlanDocs(it.id).length ? `<div style="margin-top:4px;"><button onclick="filterGalleryByPlan('${it.id}')" style="border:1px solid #d8b4fe;background:#f3e8ff;color:#6b21a8;border-radius:4px;font-size:0.6rem;font-weight:700;padding:1px 5px;cursor:pointer;">Docs: ${tpGetPlanDocs(it.id).length}</button></div>` : ""}
@@ -3233,7 +4007,7 @@ function renderTechAgDoneHistory() {
     let info = {};
     try { info = JSON.parse(s.details || "{}"); } catch (e) { info = {}; }
     const completedText = (info.completedTitles && info.completedTitles.length) ? info.completedTitles.map(t => "- " + tpEsc(t)).join("<br>") : "<span style='color:#94a3b8;'>None</span>";
-    const schedLabel = s.role === "lead" || s.period_type === "monthly"
+    const schedLabel = tpIsLeadLike(s.role) || s.period_type === "monthly"
       ? "last 5 days of month"
       : (info.doneDayName ? info.doneDayName : "Friday") + (info.scheduledDate ? " (" + tpFmtShort(tpParseIso(info.scheduledDate)) + ")" : "");
     const timing = info.isScheduledDay
@@ -3256,29 +4030,8 @@ function renderTechAgDoneHistory() {
 }
 
 function renderTpSyncBanner(type, msg) {
-  const el = document.getElementById("tp-sync-banner");
-  if (!el) return;
-  if (!type) {
-    el.innerHTML = `<div style="padding:8px 12px; border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; color:#166534; font-size:0.78rem; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-      <span><strong>Supabase Connected:</strong> TechAg Plan Schedule changes are saved directly to the shared database and visible to all visitors.</span>
-      <button class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:0.7rem;" onclick="loadTechAgPlansFromCloud()">Sync Now</button>
-    </div>`;
-    return;
-  }
-  if (type === "missing_table") {
-    el.innerHTML = `<div style="padding:10px 14px; border:1px solid #fde68a; background:#fffbeb; border-radius:10px; color:#92400e; font-size:0.8rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-        <div><strong>Connecting to Supabase...</strong> Table <code>techag_plans</code> has not been created yet. Run the SQL below once in <strong>Supabase &gt; SQL Editor</strong>. This page checks every 10 seconds and will automatically switch to shared saving once the table is ready (local changes made so far will also be pushed to Supabase).</div>
-        <div style="display:flex; gap:6px;"><button class="btn btn-primary btn-sm" onclick="loadTechAgPlansFromCloud()">Retry Cloud Sync</button></div>
-      </div>
-      <details style="margin-top:8px;"><summary style="cursor:pointer;font-weight:700;">Show SQL Setup Script</summary>
-        <pre style="background:#1e293b;color:#e2e8f0;padding:10px;border-radius:8px;overflow:auto;font-size:0.72rem;margin-top:8px;">${tpEsc(TP_SQL_TEXT)}</pre>
-        <button class="btn btn-outline btn-sm" onclick="tpCopySql()">Copy SQL</button>
-      </details>
-    </div>`;
-    return;
-  }
-  el.innerHTML = `<div style="padding:8px 12px; border:1px solid #fecaca; background:#fef2f2; border-radius:8px; color:#991b1b; font-size:0.8rem;">${tpEsc(msg || "Sync warning")} <button class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="loadTechAgPlansFromCloud()">Retry</button></div>`;
+  const el = document.getElementById("tp-sync-status");
+  if (el) { el.style.display = "none"; el.innerHTML = ""; }
 }
 function tpCopySql() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3328,7 +4081,7 @@ async function loadTechAgPlansFromCloud() {
       const m = error.message || "";
       tpScheduleCloudRetry();
       if (error.code === "42P01" || error.code === "PGRST205" || m.indexOf("techag_plans") !== -1) renderTpSyncBanner("missing_table");
-      else renderTpSyncBanner("msg", "Supabase TechAg sync error: " + m + " (check table grants/RLS). Showing local browser data.");
+      else renderTpSyncBanner("msg", "Supabase TechAg sync error: " + m + " (check table grants/RLS). ");
       return;
     }
     TP_SHARED_READY = true;
@@ -3367,7 +4120,7 @@ function initTechAgPlanSchedule() {
     const saved = JSON.parse(localStorage.getItem(TP_PROFILE_KEY) || "null");
     if (saved && typeof saved === "object") profile = Object.assign(profile, saved);
   } catch (e) {}
-  if (!TP_ROLES[profile.role]) profile.role = "lead";
+  profile.role = tpNormalizeRole(profile.role);
   document.getElementById("tp-role").value = profile.role;
   document.getElementById("tp-name").value = profile.name || "";
   if ([...document.getElementById("tp-region").options].some(o => o.value === profile.region)) document.getElementById("tp-region").value = profile.region;
@@ -3383,6 +4136,7 @@ function initTechAgPlanSchedule() {
   document.getElementById("tp-doc-date").value = tpToIso(new Date());
   document.getElementById("tp-ov-month").value = new Date().getFullYear() + "-" + tpPad(new Date().getMonth() + 1);
   refreshTechAgUI();
+  if (typeof applyGlobalRolePermissions === "function") applyGlobalRolePermissions();
   loadTechAgPlansFromCloud();
   checkTechAgStorage();
 }
@@ -3400,15 +4154,30 @@ const TP_NONIMG_BATCH_LIMIT = 2;                // max 2 PDFs / non-image files 
 const TP_NONIMG_CARD_LIMIT = 4;                 // max 4 PDFs / non-image files per documentation card
 const TP_FREE_STORAGE_MB = 1024;                // Supabase Free Storage reference (~1 GB)
 const TP_ACTIVITY_CATEGORIES = [
-  "Commercial Support", "Marketing Support", "Seed Development",
-  "Training", "SLC", "Others"
+  "SLC",
+  "Trial",
+  "Marketing Activity",
+  "Commercial Activity",
+  "Commercial Request Trial",
+  "Microsegment",
+  "Special Project",
+  "Crop Tour",
+  "Training",
+  "Meeting",
+  "Administration"
 ];
 function tpNormalizeActivityCategory(cat) {
   const v = String(cat || "").trim();
   if (TP_ACTIVITY_CATEGORIES.indexOf(v) !== -1) return v;
-  // Legacy documentation categories stay readable instead of showing removed labels.
+  // Legacy mappings (old categories / old docs) kept readable.
+  const low = v.toLowerCase();
+  if (!low) return "";
+  if (low === "commercial support") return "Commercial Activity";
+  if (low === "marketing support") return "Marketing Activity";
+  if (low === "seed development" || low === "dsa") return "Administration";
   if (/^training/i.test(v)) return "Training";
-  return "Others";
+  if (low === "others" || low === "other") return "";
+  return "";
 }
 const TP_STORAGE_SQL_TEXT = [
   "insert into storage.buckets (id, name, public, file_size_limit)",
@@ -3971,10 +4740,6 @@ function onTpDocPlanChange() {
         titleInp.value = plan.title;
         TP_LAST_AUTO_TITLE = plan.title;
       }
-      const catSel = document.getElementById("tp-doc-category");
-      if (catSel && (!catSel.dataset.userChanged || catSel.dataset.userChanged !== "1")) {
-        catSel.value = TP_ACTIVITY_CATEGORIES[0];
-      }
     }
   } else {
     TP_LAST_AUTO_TITLE = "";
@@ -4048,10 +4813,10 @@ async function submitTechAgDocumentation() {
   tpRememberTechAgName(p.name, p.region, p.role);
   let title = document.getElementById("tp-doc-title").value.trim();
   const dateVal = document.getElementById("tp-doc-date").value || tpToIso(new Date());
-  const category = tpNormalizeActivityCategory(document.getElementById("tp-doc-category").value);
   const notes = document.getElementById("tp-doc-notes").value.trim();
   const linkedPlanId = document.getElementById("tp-doc-plan").value || "";
   const linkedPlan = linkedPlanId ? TP_PLANS.find(x => String(x.id) === linkedPlanId && x.kind === "plan") : null;
+  const category = linkedPlan ? (tpGetPlanCategory(linkedPlan) || "") : "";
   if (!title && linkedPlan) title = linkedPlan.title;
   if (!title) { alert("Please enter an Activity / Documentation Title."); document.getElementById("tp-doc-title").focus(); return; }
   if (!TP_PENDING_DOC_FILES.length && !notes) {
@@ -4097,7 +4862,7 @@ async function submitTechAgDocumentation() {
     };
     const row = {
       id: docId, kind: "doc", role: p.role, person_name: p.name, region: p.region,
-      period_type: p.role === "lead" ? "monthly" : "weekly", period_key: dateVal.slice(0, 7),
+      period_type: tpIsLeadLike(p.role) ? "monthly" : "weekly", period_key: dateVal.slice(0, 7),
       period_label: tpFmtLongMonth(dateVal.slice(0, 7)), day_label: dateVal,
       title, details: tpBuildDocDetailsJson(info), priority: "Medium", status: "Documented",
       done_at: nowIso, updated_at: nowIso
@@ -4276,7 +5041,7 @@ function tpRenderDocCardHtml(d) {
   const otherFiles = info.files.map((f, idx) => ({ f, idx })).filter(x => !(x.f.url && tpIsImageFile(x.f)));
   const firstImgIdx = imgs.length ? imgs[0].idx : 0;
   const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(info.activityDate) ? tpFmtShort(tpParseIso(info.activityDate)) : (info.activityDate || "-");
-  const roleShort = d.role === "lead" ? "Lead" : "Associate";
+  const roleShort = tpIsLeadLike(d.role) ? (d.role === "dsa" ? "DSA" : "Lead") : "Associate";
 
   let html = `<div class="tp-doc-card">
     <div style="padding:10px 12px 0; display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
@@ -4490,13 +5255,13 @@ function tpShiftOvMonth(delta) {
   renderTechAgOverview();
 }
 function tpPlanInMonth(x, ym) {
-  if (x.period_type !== "weekly" && x.role === "lead") return x.period_key === ym;
+  if (x.period_type !== "weekly" && tpIsLeadLike(x.role)) return x.period_key === ym;
   if (x.period_type !== "weekly") return x.period_key === ym;
   const monday = tpMondayOf(tpParseIso(x.period_key)), sunday = tpAddDays(monday, 6);
   return tpToIso(monday).slice(0, 7) === ym || tpToIso(sunday).slice(0, 7) === ym;
 }
 function tpSubInMonth(s, ym) {
-  if (s.role === "lead" || s.period_type === "monthly") return s.period_key === ym;
+  if (tpIsLeadLike(s.role) || s.period_type === "monthly") return s.period_key === ym;
   const fri = tpAddDays(tpParseIso(s.period_key), 4);
   return tpToIso(fri).slice(0, 7) === ym;
 }
@@ -4606,7 +5371,11 @@ function renderTechAgOverview() {
     team.forEach((t, idx) => {
       const pPct = t.plans ? Math.round((t.done / t.plans) * 100) : 0;
       const isSel = f.person === t.key;
-      const roleLabel = (t.roles.has("lead") && t.roles.has("associate")) ? "Lead & Assoc" : (t.roles.has("lead") ? "Lead" : "Associate");
+      const roleNames = [];
+      if (t.roles.has("lead")) roleNames.push("Lead");
+      if (t.roles.has("associate")) roleNames.push("Assoc");
+      if (t.roles.has("dsa")) roleNames.push("DSA");
+      const roleLabel = roleNames.length ? roleNames.join(" & ") : "-";
       const statusBadge = (t.done > 0 || t.docs > 0 || t.subs > 0)
         ? '<span class="tp-badge" style="background:#dcfce7;color:#166534;">Active</span>'
         : '<span class="tp-badge" style="background:#e0f2fe;color:#075985;">Planned Only</span>';
@@ -4631,6 +5400,72 @@ function renderTechAgOverview() {
   tHtml += `</tbody></table>`;
   document.getElementById("tp-ov-team").innerHTML = tHtml;
 
+  // Activity Category proportion (pie chart) - based on PLANS (category is set when creating plan)
+  const catChartEl = document.getElementById("tp-ov-category-chart");
+  if (catChartEl) {
+    const catCounts = new Map();
+    monthPlans.forEach(pl => {
+      const cat = tpGetPlanCategory(pl) || "Uncategorized (Legacy)";
+      catCounts.set(cat, (catCounts.get(cat) || 0) + 1);
+    });
+    const catColors = {
+      "SLC": "#ef4444",
+      "Trial": "#0ea5e9",
+      "Marketing Activity": "#f59e0b",
+      "Commercial Activity": "#2563eb",
+      "Commercial Request Trial": "#8b5cf6",
+      "Microsegment": "#06b6d4",
+      "Special Project": "#ec4899",
+      "Crop Tour": "#10b981",
+      "Training": "#7c3aed",
+      "Meeting": "#64748b",
+      "Administration": "#475569",
+      "Uncategorized (Legacy)": "#cbd5e1"
+    };
+    const catData = [...catCounts.entries()].map(([name, value]) => ({ name, value, color: catColors[name] || "#64748b" }))
+      .sort((a,b) => b.value - a.value || a.name.localeCompare(b.name));
+    const totalCats = catData.reduce((s, x) => s + x.value, 0);
+    if (!totalCats) {
+      catChartEl.innerHTML = `<div style="padding:18px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:#64748b; font-size:0.8rem;">No plans for this filter/month yet. Add plans with an Activity Category to see the proportion.</div>`;
+    } else {
+      const radius = 72, cx = 90, cy = 90, stroke = 18;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+      const segs = catData.map(d => {
+        const frac = d.value / totalCats;
+        const dash = frac * circumference;
+        const seg = { ...d, frac, dash, offset };
+        offset += dash;
+        return seg;
+      });
+      const top = catData[0];
+      catChartEl.innerHTML = `
+        <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+          <div style="position:relative; width:180px; height:180px; flex:0 0 180px;">
+            <svg viewBox="0 0 180 180" width="180" height="180" style="transform:rotate(-90deg); display:block;">
+              <circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="#e5e7eb" stroke-width="${stroke}"></circle>
+              ${segs.map(s => `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="${s.color}" stroke-width="${stroke}" stroke-dasharray="${s.dash.toFixed(2)} ${(circumference - s.dash).toFixed(2)}" stroke-dashoffset="${(-s.offset).toFixed(2)}"></circle>`).join("")}
+            </svg>
+            <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none;">
+              <div style="font-size:1.35rem; font-weight:800; color:#0f172a; line-height:1;">${totalCats}</div>
+              <div style="font-size:0.66rem; color:#64748b; margin-top:3px;">plans</div>
+            </div>
+          </div>
+          <div style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:7px;">
+            ${segs.map(s => `
+              <div>
+                <div style="display:flex; justify-content:space-between; gap:10px; font-size:0.74rem; color:#334155; margin-bottom:3px;">
+                  <span style="display:flex; align-items:center; gap:7px; min-width:0;"><span style="width:10px;height:10px;border-radius:3px;background:${s.color};flex:0 0 10px;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${tpEsc(s.name)}</span></span>
+                  <strong style="color:#0f172a; white-space:nowrap;">${s.value} (${Math.round(s.frac*100)}%)</strong>
+                </div>
+                <div style="height:7px; background:#e5e7eb; border-radius:999px; overflow:hidden;"><div style="height:100%; width:${(s.frac*100).toFixed(1)}%; background:${s.color};"></div></div>
+              </div>`).join("")}
+            <div style="margin-top:4px; font-size:0.72rem; color:#475569;">Top category: <strong style="color:${top.color};">${tpEsc(top.name)}</strong> (${Math.round(top.value/totalCats*100)}%).</div>
+          </div>
+        </div>`;
+    }
+  }
+
   // Monthly calendar
   const parts = f.month.split("-").map(Number);
   const yr = parts[0], mo = parts[1];
@@ -4639,7 +5474,7 @@ function renderTechAgOverview() {
   // Lead monthly strip
   const leadWrap = document.getElementById("tp-ov-lead-wrap");
   if (leadWrap) {
-    leadWrap.style.display = (f.role === "all" || f.role === "lead") ? "" : "none";
+    leadWrap.style.display = (f.role === "all" || tpIsLeadLike(f.role)) ? "" : "none";
     const leadMonthly = TP_PLANS.filter(x => x.kind === "plan" && x.period_type !== "weekly" && x.period_key === f.month && matchBR(x) && matchP(x))
       .sort((a, b) => String(a.updated_at).localeCompare(String(b.updated_at)));
     let lHtml = "";
@@ -4754,22 +5589,52 @@ function renderTechAgOverview() {
 }
 
 /* ============================================================
-   SINGLE SIGN-ON VIA LANDING PAGE (Supabase Auth session)
-   Tidak ada form login di dashboard; jika sesi tidak ada,
-   kembali ke Landing Page untuk log in sekali.
+   AUTHENTICATION GATE (Supabase Auth - email + password)
+   The entire dashboard, including the calendar, stays locked
+   until a valid Supabase Auth session exists.
    ============================================================ */
+let AUTH_MODE = "signin";
 let AUTH_DASHBOARD_STARTED = false;
 let AUTH_CURRENT_USER = null;
 
+function authSetMessage(text, kind) {
+  const el = document.getElementById("auth-msg");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "auth-msg" + (kind ? " " + kind : "");
+}
+function setAuthMode(mode) {
+  AUTH_MODE = mode === "signup" ? "signup" : "signin";
+  const isUp = AUTH_MODE === "signup";
+  document.getElementById("auth-title").textContent = isUp ? "Create an Account" : "Sign in to Dashboard";
+  document.getElementById("auth-sub").textContent = isUp
+    ? "Create your account to access the 2027 Event Calendar and TechAg Plan Schedule."
+    : "Please sign in to view the 2027 Event Calendar and TechAg Plan Schedule.";
+  document.getElementById("auth-submit-btn").textContent = isUp ? "Create Account" : "Sign In";
+  document.getElementById("auth-password").setAttribute("autocomplete", isUp ? "new-password" : "current-password");
+  const switchEl = document.getElementById("auth-switch");
+  if (switchEl) {
+    switchEl.innerHTML = isUp
+      ? 'Already have an account? <a onclick="setAuthMode(\'signin\')">Sign In</a>'
+      : 'New here? <a onclick="setAuthMode(\'signup\')">Create an account</a>';
+  }
+  authSetMessage("", "");
+}
 function authLockDashboard() {
   AUTH_CURRENT_USER = null;
-  try { localStorage.removeItem("techag_auth"); } catch (e) {}
-  location.replace("../index.html#login");
+  document.body.classList.add("auth-locked");
+  const ov = document.getElementById("auth-overlay");
+  if (ov) ov.style.display = "flex";
+  const badge = document.getElementById("auth-user-badge");
+  if (badge) badge.style.display = "none";
 }
 function authUnlockDashboard(session) {
   const user = session && session.user;
   if (!user) return;
   AUTH_CURRENT_USER = user;
+  document.body.classList.remove("auth-locked");
+  const ov = document.getElementById("auth-overlay");
+  if (ov) ov.style.display = "none";
   const badge = document.getElementById("auth-user-badge");
   const emailEl = document.getElementById("auth-user-email");
   if (badge && emailEl) {
@@ -4780,16 +5645,55 @@ function authUnlockDashboard(session) {
     AUTH_DASHBOARD_STARTED = true;
     loadInitialData().then(() => {
       populateFilterOptions(); applyFilters(); renderTimelineSegment(); initTechAgPlanSchedule();
+      if (typeof applyGlobalRolePermissions === "function") applyGlobalRolePermissions();
     });
   }
 }
+async function handleAuthSubmit(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const email = (document.getElementById("auth-email").value || "").trim();
+  const password = document.getElementById("auth-password").value || "";
+  const btn = document.getElementById("auth-submit-btn");
+  if (!email || !password) { authSetMessage("Please enter both email and password.", "err"); return; }
+  if (!sb) { authSetMessage("Supabase is not configured. Please contact your administrator.", "err"); return; }
+  btn.disabled = true;
+  authSetMessage("", "");
+  try {
+    if (AUTH_MODE === "signup") {
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw error;
+      if (data && data.session) {
+        authUnlockDashboard(data.session);
+      } else {
+        setAuthMode("signin");
+        document.getElementById("auth-email").value = email;
+        authSetMessage("Account created! Check your inbox to confirm your email (if enabled), then sign in.", "ok");
+      }
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (data && data.session) authUnlockDashboard(data.session);
+      else authSetMessage("Sign-in succeeded but no session was returned. Please try again.", "err");
+    }
+  } catch (err) {
+    const msg = String(err && err.message || err || "Authentication failed.");
+    authSetMessage(/Invalid login credentials/i.test(msg) ? "Invalid email or password. Please contact your administrator if you need an account." : msg, "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
 async function signOutDashboard() {
-  if (sb && sb.auth) { try { await sb.auth.signOut(); } catch (e) {} }
-  try { localStorage.removeItem("techag_auth"); } catch (e) {}
-  location.replace("../index.html");
+  if (sb && sb.auth) {
+    try { await sb.auth.signOut(); } catch (e) {}
+  }
+  location.reload();
 }
 async function initAuth() {
-  if (!sb || !sb.auth) { authLockDashboard(); return; }
+  if (!sb || !sb.auth) {
+    authLockDashboard();
+    authSetMessage("Supabase authentication is unavailable. Please contact your administrator.", "err");
+    return;
+  }
   sb.auth.onAuthStateChange((_event, session) => {
     if (session && session.user) authUnlockDashboard(session);
     else authLockDashboard();
@@ -4801,9 +5705,61 @@ async function initAuth() {
     else authLockDashboard();
   } catch (e) {
     authLockDashboard();
+    authSetMessage("Could not verify your session: " + String(e.message || e), "err");
   }
 }
+/* ---------- Login background auto-slideshow ----------
+   Detects login-bg-1.jpg ... login-bg-6.jpg in the deploy folder,
+   crossfades every 6 seconds. Falls back to login-bg.jpg or blue gradient. */
+async function initAuthBackgroundSlideshow() {
+  const img = document.getElementById("auth-bg-photo");
+  const shade = document.getElementById("auth-bg-shade");
+  if (!img || !shade) return;
+  img.style.display = "none";
+  shade.style.display = "none";
+  const probeImage = (src) => new Promise(resolve => {
+    const p = new Image();
+    p.onload = () => resolve(p.naturalWidth > 0);
+    p.onerror = () => resolve(false);
+    p.src = src;
+  });
+  const loaded = [];
+  let misses = 0;
+  for (let i = 1; i <= 6; i++) {
+    let src = "";
+    if (await probeImage("login-bg-" + i + ".jpg")) src = "login-bg-" + i + ".jpg";
+    else if (await probeImage("login-bg-" + i + ".jpeg")) src = "login-bg-" + i + ".jpeg";
+    if (src) { loaded.push(src); misses = 0; }
+    else { misses++; if (misses >= 2) break; }
+  }
+  if (!loaded.length) {
+    for (const legacy of ["login-bg.jpg", "login-bg.jpeg"]) {
+      if (await probeImage(legacy)) { loaded.push(legacy); break; }
+    }
+  }
+  if (!loaded.length) return;
+  let idx = 0;
+  img.src = loaded[0];
+  img.style.display = "block";
+  img.style.opacity = "1";
+  shade.style.display = "block";
+  if (loaded.length < 2) return;
+  img.style.transition = "opacity 0.9s ease";
+  setInterval(() => {
+    img.style.opacity = "0";
+    setTimeout(() => {
+      idx = (idx + 1) % loaded.length;
+      img.src = loaded[idx];
+      img.style.opacity = "1";
+    }, 900);
+  }, 6000);
+}
+initAuthBackgroundSlideshow();
 initAuth();
 </script>
 </body>
 </html>
+
+
+
+
