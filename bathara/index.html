@@ -371,9 +371,9 @@
                     </div>
                 </div>
 
-                <!-- Aksi Header: Kembali ke Landing + Toggle Bilingual ID / EN -->
+                <!-- Aksi Header: Kembali ke Beranda + Toggle Bilingual ID / EN -->
                 <div class="header-actions">
-                    <a class="btn-back" href="../index.html">&#8592; Kembali ke Landing</a>
+                    <a class="btn-back" href="../index.html">&#8592; Kembali ke Beranda</a>
                     <div class="lang-group" role="group" aria-label="Language Switcher">
                         <button type="button" id="langIdBtn" class="lang-btn active">ID</button>
                         <button type="button" id="langEnBtn" class="lang-btn inactive">EN</button>
@@ -1793,5 +1793,14 @@
             updateDashboard();
         });
     </script>
+<script>
+/* bahasa awal Inggris, pilihan sama dengan halaman lain */
+addEventListener('load',function(){
+  var id=document.getElementById('langIdBtn'),en=document.getElementById('langEnBtn'),v='en';
+  try{v=localStorage.getItem('techag_lang')||'en'}catch(e){}
+  [[id,'id'],[en,'en']].forEach(function(x){x[0].addEventListener('click',function(){try{localStorage.setItem('techag_lang',x[1])}catch(e){}})});
+  (v==='id'?id:en).click();
+});
+</script>
 </body>
 </html>
