@@ -1169,6 +1169,9 @@
   <div class="slc-lightbox" id="slcLightbox" hidden role="dialog" aria-modal="true" aria-label="Foto SLC">
     <button type="button" class="slc-lightbox-close" id="slcLightboxClose" aria-label="Tutup">&#10005;</button>
     <img id="slcLightboxImg" src="" alt="" />
+    <button type="button" class="slc-lb-nav prev" id="slcPrev" aria-label="Foto sebelumnya">&#10094;</button>
+    <button type="button" class="slc-lb-nav next" id="slcNext" aria-label="Foto berikutnya">&#10095;</button>
+    <span class="slc-lb-count" id="slcLightboxCount"></span>
   </div>
 
   <!-- IMPACT STRIP -->
@@ -1747,14 +1750,38 @@
     const mapsUrl = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Syngenta Learning Center ' + s.name + ' ' + s.province);
     const reviewUrl = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Review Syngenta Learning Center ' + s.name);
 
-    window.slcOpenPhoto = function(src, alt){
-      lightboxImg.src = src;
-      lightboxImg.alt = alt || '';
+    let lbList = [], lbIndex = 0;
+    function showPhoto(n){
+      if (!lbList.length) return;
+      lbIndex = (n + lbList.length) % lbList.length;
+      lightboxImg.src = lbList[lbIndex].src;
+      lightboxImg.alt = lbList[lbIndex].alt;
+      document.getElementById('slcLightboxCount').textContent = (lbIndex + 1) + ' / ' + lbList.length;
+    }
+    window.slcOpenPhoto = function(src){
+      lbList = Array.from(gallery.querySelectorAll('.slc-photo img'));
+      document.querySelectorAll('.slc-lb-nav').forEach(b => b.hidden = lbList.length < 2);
+      showPhoto(Math.max(0, lbList.findIndex(img => img.src === src)));
       lightbox.hidden = false;
     };
+    [['slcPrev', -1], ['slcNext', 1]].forEach(([id, step]) =>
+      document.getElementById(id).addEventListener('click', e => { e.stopPropagation(); showPhoto(lbIndex + step); }));
     lightbox.addEventListener('click', ()=>{ lightbox.hidden = true; });
     document.getElementById('slcLightboxClose').addEventListener('click', ()=>{ lightbox.hidden = true; });
-    document.addEventListener('keydown', e=>{ if(e.key === 'Escape') lightbox.hidden = true; });
+    document.addEventListener('keydown', e=>{
+      if (lightbox.hidden) return;
+      if (e.key === 'Escape') lightbox.hidden = true;
+      if (e.key === 'ArrowLeft') showPhoto(lbIndex - 1);
+      if (e.key === 'ArrowRight') showPhoto(lbIndex + 1);
+    });
+    // Geser dengan jari di HP
+    let touchX = null;
+    lightbox.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+    lightbox.addEventListener('touchend', e => {
+      const dx = touchX === null ? 0 : e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 50) { e.preventDefault(); showPhoto(lbIndex + (dx < 0 ? 1 : -1)); }
+    });
 
     function renderSelection(){
       Object.keys(markerEls).forEach(k=>{
