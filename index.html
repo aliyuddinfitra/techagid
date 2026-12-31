@@ -1016,6 +1016,13 @@
     .slc-credits { font-size: 0.66rem; color: #7b8b9b; line-height: 1.5; }
     .slc-credits a { color: #004896; text-decoration: none; font-weight: 600; }
     .slc-credits a:hover { text-decoration: underline; }
+    .slc-brand { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .slc-brand img { width: min(300px, 70vw); background: #fff; padding: 14px 18px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,40,80,.08); }
+    .slc-gallery { transition: opacity .25s ease; }
+    .slc-gallery.loading { opacity: .45; }
+    .slc-photo-empty { font-size: .72rem; color: #7b8b9b; }
+    .slc-gallery-grid { animation: slcFade .35s ease; }
+    @keyframes slcFade { from { opacity: 0; } to { opacity: 1; } }
   </style>
   <!-- Peta vektor lokal: Leaflet + geometry Indonesia (tanpa tile/API key/internet) -->
   <link rel="stylesheet" href="assets/leaflet/leaflet.css" />
@@ -1135,7 +1142,7 @@
           <h2 class="section-title">Peta wilayah kerja &amp; <span class="green">Syngenta Learning Center.</span></h2>
           <p class="section-lead">Arahkan kursor atau klik titik SLC di peta Indonesia untuk melihat profil lokasi, tautan Google Maps &amp; review, serta dokumentasi foto kegiatan.</p>
         </div>
-        <span class="slc-map-count"><span class="dot"></span>12 SLC &middot; 8 Regional</span>
+        <div class="slc-brand"><img src="SLC_logo.png" alt="Syngenta Learning Center" /><span class="slc-map-count"><span class="dot"></span>12 SLC &middot; 8 Regional</span></div>
       </div>
       <div class="slc-map-layout">
         <div class="slc-map-card reveal">
@@ -1731,25 +1738,6 @@
     const mapsUrl = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Syngenta Learning Center ' + s.name + ' ' + s.province);
     const reviewUrl = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Review Syngenta Learning Center ' + s.name);
 
-    window.slcLayoutGallery = function(){
-      const grid = gallery.querySelector('.slc-gallery-grid');
-      if (!grid) return;
-      const shown = grid.querySelectorAll('.slc-photo:not([hidden])').length;
-      if (!shown) { gallery.hidden = true; return; }
-      gallery.hidden = false;
-      grid.style.setProperty('--cols', String(Math.min(shown, 6)));
-    };
-    window.slcPhotoFallback = function(img){
-      const idx = Number(img.dataset.tryIdx || 0) + 1;
-      if (idx < PHOTO_EXTS.length) {
-        img.dataset.tryIdx = String(idx);
-        img.src = 'assets/slc/' + img.dataset.slcKey + '-' + img.dataset.slcSlot + PHOTO_EXTS[idx];
-      } else {
-        const box = img.closest('.slc-photo');
-        if (box) box.hidden = true;
-        window.slcLayoutGallery();
-      }
-    };
     window.slcOpenPhoto = function(src, alt){
       lightboxImg.src = src;
       lightboxImg.alt = alt || '';
@@ -1767,21 +1755,45 @@
       Object.keys(chipEls).forEach(k=> chipEls[k].classList.toggle('active', k === active));
     }
 
+    // Foto dimuat dulu di belakang layar, baru ditukar, supaya tidak patah
+    const photoCache = {};
+    let galleryRun = 0, galleryTimer = null, galleryKey = '';
+    function loadImage(src){
+      return new Promise(res=>{
+        const i = new Image();
+        i.onload = ()=> (i.decode ? i.decode().catch(()=>{}) : Promise.resolve()).then(()=>res(src));
+        i.onerror = ()=> res(null);
+        i.src = src;
+      });
+    }
+    async function findPhoto(key, slot){
+      for (const ext of PHOTO_EXTS) {
+        const src = await loadImage('assets/slc/' + key + '-' + slot + ext);
+        if (src) return src;
+      }
+      return null;
+    }
+    function getPhotos(key){
+      return photoCache[key] || (photoCache[key] = Promise.all([1,2,3,4,5,6].map(n=>findPhoto(key,n))).then(a=>a.filter(Boolean)));
+    }
     function renderGallery(key){
-      const s = SLC_LOCATIONS.find(x=>x.key===key) || SLC_LOCATIONS[7];
-      const photos = [1,2,3,4,5,6].map(slot => {
-        const src = 'assets/slc/' + s.key + '-' + slot + '.jpeg';
-        return '<div class="slc-photo">' +
-          '<img src="' + esc(src) + '" alt="Foto ' + esc(s.name) + ' ' + slot + '" loading="lazy" ' +
-            'data-slc-key="' + esc(s.key) + '" data-slc-slot="' + slot + '" ' +
-            'onerror="window.slcPhotoFallback(this)" onload="window.slcLayoutGallery()" ' +
-            'onclick="window.slcOpenPhoto(this.src, this.alt)">' +
-          '</div>';
-      }).join('');
-      gallery.innerHTML =
-        '<div class="slc-gallery-head"><h4>Dokumentasi SLC ' + esc(s.name) + '</h4><span>' + esc(s.city) + ', ' + esc(s.province) + '</span></div>' +
-        '<div class="slc-gallery-grid">' + photos + '</div>';
-      window.slcLayoutGallery();
+      const run = ++galleryRun;
+      clearTimeout(galleryTimer);
+      if (key === galleryKey) { gallery.classList.remove('loading'); return; }
+      galleryTimer = setTimeout(async ()=>{
+        const s = SLC_LOCATIONS.find(x=>x.key===key) || SLC_LOCATIONS[7];
+        gallery.classList.add('loading');
+        const list = await getPhotos(s.key);
+        if (run !== galleryRun) return;
+        const tiles = list.length
+          ? list.map((src,i)=>'<div class="slc-photo"><img src="' + esc(src) + '" alt="Foto ' + esc(s.name) + ' ' + (i+1) + '" onclick="window.slcOpenPhoto(this.src, this.alt)"></div>')
+          : Array(4).fill('<div class="slc-photo"><div class="slc-photo-empty">Belum ada foto</div></div>');
+        gallery.innerHTML =
+          '<div class="slc-gallery-head"><h4>Dokumentasi SLC ' + esc(s.name) + '</h4><span>' + esc(s.city) + ', ' + esc(s.province) + '</span></div>' +
+          '<div class="slc-gallery-grid" style="--cols:' + Math.min(6, Math.max(4, list.length)) + '">' + tiles.join('') + '</div>';
+        galleryKey = key;
+        gallery.classList.remove('loading');
+      }, 120);
     }
 
     function renderDetail(key){
