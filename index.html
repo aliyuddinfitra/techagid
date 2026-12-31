@@ -1964,6 +1964,28 @@
     }
 
     selectSlc(pinned, false);
+    // Profil SLC mengikuti data SLC Tracker (Supabase)
+    async function syncProfiles(){
+      if (typeof sb === 'undefined' || !sb) return;
+      const { data, error } = await sb.from('slc_profile_public').select('*');
+      if (error || !data) { console.warn('Profil SLC belum tersinkron', error); return; }
+      const PROV = { 'East Java':'Jawa Timur', 'Central Java':'Jawa Tengah', 'West Java':'Jawa Barat', 'North Sumatra':'Sumatera Utara', 'South Sulawesi':'Sulawesi Selatan', 'West Nusa Tenggara':'Nusa Tenggara Barat' };
+      data.forEach(r => {
+        const s = SLC_LOCATIONS.find(x => x.key === String(r.name).toLowerCase());
+        if (!s) return;
+        ['region','city','pic'].forEach(f => { if (r[f]) s[f] = r[f]; });
+        if (r.province) s.province = PROV[r.province] || r.province;
+        if (r.altitude) s.alt = String(r.altitude).replace('.', ',') + ' mdpl';
+        if (r.area_m2 && Number(r.area_m2)) s.area = r.area_m2;
+        const [lat, lng] = String(r.coordinate || '').split(',').map(parseFloat);
+        if (Number.isFinite(lat) && Number.isFinite(lng)) { s.lat = lat; s.lng = lng; }
+        const mk = markerEls[s.key];
+        if (mk) { mk.setLatLng([s.lat, s.lng]); mk.setTooltipContent('<b>SLC ' + esc(s.name) + '</b><br>' + esc(s.city) + ', ' + esc(s.province)); }
+      });
+      galleryKey = '';
+      selectSlc(pinned, false);
+    }
+    syncProfiles();
   })();
   </script>
 </body>
