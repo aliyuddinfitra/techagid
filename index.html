@@ -1026,6 +1026,14 @@
     @keyframes slcFade { from { opacity: 0; } to { opacity: 1; } }
   .logo-petani{height:36px;width:auto}
 @media(max-width:600px){.logo-petani{height:28px}}
+    /* tombol foto: kiri - gambar - kanan, gaya sama dengan tombol tutup */
+    .slc-lightbox { gap: 16px; }
+    .slc-lb-nav { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; font-size: 1.15rem; cursor: pointer; }
+    .slc-lb-nav[hidden] { display: none; }
+    .slc-lb-nav.prev { order: 1; }
+    .slc-lightbox img { order: 2; min-width: 0; max-width: calc(100vw - 160px); }
+    .slc-lb-nav.next { order: 3; }
+    .slc-lb-count { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #fff; font-size: .85rem; font-weight: 700; }
 </style>
   <!-- Peta vektor lokal: Leaflet + geometry Indonesia (tanpa tile/API key/internet) -->
   <link rel="stylesheet" href="assets/leaflet/leaflet.css" />
@@ -1706,29 +1714,29 @@
   <script>
   (function(){
     const SLC_LOCATIONS = [
-      { key:'perbesi', name:'Perbesi', region:'NSM', province:'Sumatera Utara', city:'Perbesi', lat:3.114866, lng:98.287348, alt:'657 mdpl', area:'—', pic:'Vino Samudra', score:66.2,
+      { key:'perbesi', name:'Perbesi', region:'NSM', province:'North Sumatra', city:'Perbesi', lat:3.114866, lng:98.287348, alt:'657 mdpl', area:'—', pic:'Vino Samudra', score:66.2,
         desc:'Syngenta Learning Center Perbesi berlokasi di dataran tinggi Sumatera Utara (~657 mdpl). Menjadi pusat uji lapang, crop tour, dan pendampingan petani untuk komoditas hortikultura serta tanaman pangan di wilayah Sumatera Utara bagian utara.' },
       { key:'sidorejo', name:'Sidorejo', region:'SSM', province:'Lampung', city:'Lampung', lat:-5.287643, lng:105.400000, alt:'25 mdpl', area:'—', pic:'Yuni A.', score:62.1,
         desc:'Syngenta Learning Center Sidorejo di Lampung melayani kegiatan uji lapang, demonstrasi varietas, dan pelatihan petani di corridor Selatan Sumatera dengan iklim dataran rendah yang lembap.' },
-      { key:'karawang', name:'Karawang', region:'WJV', province:'Jawa Barat', city:'Karawang', lat:-6.289768, lng:107.507402, alt:'26 mdpl', area:'—', pic:'Hilman Mubarok', score:47.5,
+      { key:'karawang', name:'Karawang', region:'WJV', province:'West Java', city:'Karawang', lat:-6.289768, lng:107.507402, alt:'26 mdpl', area:'—', pic:'Hilman Mubarok', score:47.5,
         desc:'Syngenta Learning Center Karawang menjadi titik operasional TechAg di Jawa Barat untuk perencanaan aktivitas lapang, uji produk, dan kunjungan mitra di sekitar Karawang dan sekitarnya.' },
-      { key:'klaten', name:'Klaten', region:'CJV', province:'Jawa Tengah', city:'Klaten', lat:-7.739856, lng:110.543348, alt:'156 mdpl', area:'—', pic:'Rizky Marcheria Ardiayanti', score:81.8,
+      { key:'klaten', name:'Klaten', region:'CJV', province:'Central Java', city:'Klaten', lat:-7.739856, lng:110.543348, alt:'156 mdpl', area:'—', pic:'Rizky Marcheria Ardiayanti', score:81.8,
         desc:'Syngenta Learning Center Klaten berada di Jawa Tengah dan berperan sebagai pusat pembelajaran serta demonstrasi budidaya dengan capaian skor operasional yang tinggi di jaringan SLC.' },
-      { key:'tuban', name:'Tuban', region:'EJVW', province:'Jawa Timur', city:'Tuban', lat:-6.924291, lng:112.057726, alt:'10 mdpl', area:'—', pic:'Rizqi Ardina Putra', score:51.0,
+      { key:'tuban', name:'Tuban', region:'EJVW', province:'East Java', city:'Tuban', lat:-6.924291, lng:112.057726, alt:'10 mdpl', area:'—', pic:'Rizqi Ardina Putra', score:51.0,
         desc:'Syngenta Learning Center Tuban melayani wilayah pesisir utara Jawa Timur untuk kegiatan uji lapang, monitoring tanaman, dan pendampingan petani jagung serta padi.' },
-      { key:'grobogan', name:'Grobogan', region:'CJV', province:'Jawa Tengah', city:'Grobogan', lat:-7.110190, lng:111.016989, alt:'33 mdpl', area:'—', pic:'Nino Trifatu R', score:72.2,
+      { key:'grobogan', name:'Grobogan', region:'CJV', province:'Central Java', city:'Grobogan', lat:-7.110190, lng:111.016989, alt:'33 mdpl', area:'—', pic:'Nino Trifatu R', score:72.2,
         desc:'Syngenta Learning Center Grobogan di Jawa Tengah mendukung program crop tour, uji varietas, dan edukasi pengelolaan hama penyakit bagi petani di sekitar Grobogan.' },
-      { key:'kediri', name:'Kediri', region:'EJVW', province:'Jawa Timur', city:'Kediri', lat:-7.705000, lng:112.117500, alt:'97 mdpl', area:'—', pic:'Moh. Kharis Bahaudin', score:84.3,
+      { key:'kediri', name:'Kediri', region:'EJVW', province:'East Java', city:'Kediri', lat:-7.705000, lng:112.117500, alt:'97 mdpl', area:'—', pic:'Moh. Kharis Bahaudin ', score:84.3,
         desc:'Syngenta Learning Center Kediri merupakan salah satu SLC dengan skor operasional tertinggi, menjadi referensi kegiatan uji lapang, event petani, dan kelengkapan fasilitas di Jawa Timur.' },
-      { key:'probolinggo', name:'Probolinggo', region:'EJVE', province:'Jawa Timur', city:'Probolinggo', lat:-7.757151, lng:113.155440, alt:'36,9 mdpl', area:'—', pic:'Ahmad Ali Yuddin Fitra', score:51.3,
+      { key:'probolinggo', name:'Probolinggo', region:'EJVE', province:'East Java', city:'Probolinggo', lat:-7.757151, lng:113.155440, alt:'36,9 mdpl', area:'—', pic:'Ahmad Ali Yuddin Fitra', score:51.3,
         desc:'Syngenta Learning Center (SLC) Probolinggo berlokasi di Jl. Brawijaya, Lemahkembar, Sumberasih, Kab. Probolinggo, Jawa Timur (~36,9 mdpl). SLC ini menjadi pusat peringatan dini iklim mikro dan risiko penyakit & hama utama jagung (bulai, karat daun, hawar daun, busuk batang, lalat bibit, FAW, dan penggerek batang), sekaligus lokasi uji lapang, crop tour, dan pembinaan kapasitas petani. Data pantauannya terintegrasi dengan Dashboard Bathara dan SLC Dashboard.' },
-      { key:'maros', name:'Maros', region:'SULKAL', province:'Sulawesi Selatan', city:'Maros', lat:-5.107402, lng:119.628543, alt:'250 mdpl', area:'—', pic:'Nurinda Sari', score:32.3,
+      { key:'maros', name:'Maros', region:'SULKAL', province:'South Sulawesi', city:'Maros', lat:-5.107402, lng:119.628543, alt:'250 mdpl', area:'—', pic:'Nurinda Sari', score:32.3,
         desc:'Syngenta Learning Center Maros di Sulawesi Selatan menjadi basis kegiatan lapang dan pengembangan kapasitas tim teknis serta petani di wilayah Sulawesi Selatan dan sekitarnya.' },
-      { key:'lumajang', name:'Lumajang', region:'EJVE', province:'Jawa Timur', city:'Lumajang', lat:-8.163079, lng:113.185131, alt:'99 mdpl', area:'—', pic:'Ridho Rizkiantoro', score:43.9,
+      { key:'lumajang', name:'Lumajang', region:'EJVE', province:'East Java', city:'Lumajang', lat:-8.163079, lng:113.185131, alt:'99 mdpl', area:'—', pic:'Ridho Rizkiantoro', score:43.9,
         desc:'Syngenta Learning Center Lumajang berada di Jawa Timur bagian selatan dan mendukung program uji lapang serta pendampingan komoditas pangan dan hortikultura di lereng selatan' },
       { key:'pohuwato', name:'Pohuwato', region:'SULKAL', province:'Gorontalo', city:'Pohuwato', lat:0.503350, lng:121.861398, alt:'10 mdpl', area:'—', pic:'Tri Nursyanti Fitri', score:27.4,
         desc:'Syngenta Learning Center Pohuwato di Gorontalo menjadi titik ekspansi wilayah kerja TechAg di Pulau Sulawesi bagian utara untuk uji lapang dan pendampingan petani.' },
-      { key:'dompu', name:'Dompu', region:'NUSRA', province:'Nusa Tenggara Barat', city:'Dompu', lat:-8.533000, lng:118.283000, alt:'—', area:'—', pic:'Moh. Ahyarrosidin', score:41.9,
+      { key:'dompu', name:'Dompu', region:'NUSRA', province:'West Nusa Tenggara', city:'Dompu', lat:-8.533000, lng:118.283000, alt:'—', area:'—', pic:'Moh.Ahyarrosidin', score:41.9,
         desc:'Syngenta Learning Center Dompu di Nusa Tenggara Barat melayani wilayah Nusra untuk kegiatan uji lapang, demonstrasi teknologi budidaya, dan pendampingan petani di iklim kering.' }
     ];
 
@@ -1948,7 +1956,7 @@
           provLayer.eachLayer(l => {
             const n = l.getElement();
             if (!n) return;
-            const match = s && String(l.feature.properties.name || '').toLowerCase().indexOf(String(s.province).toLowerCase().trim()) !== -1;
+            const match = s && String(l.feature.properties.name || '').toLowerCase().indexOf(String(({'East Java':'Jawa Timur','Central Java':'Jawa Tengah','West Java':'Jawa Barat','North Sumatra':'Sumatera Utara','South Sulawesi':'Sulawesi Selatan','West Nusa Tenggara':'Nusa Tenggara Barat'})[s.province] || s.province).toLowerCase().trim()) !== -1;
             n.classList.toggle('active', !!match);
           });
         }
@@ -1969,12 +1977,11 @@
       if (typeof sb === 'undefined' || !sb) return;
       const { data, error } = await sb.from('slc_profile_public').select('*');
       if (error || !data) { console.warn('Profil SLC belum tersinkron', error); return; }
-      const PROV = { 'East Java':'Jawa Timur', 'Central Java':'Jawa Tengah', 'West Java':'Jawa Barat', 'North Sumatra':'Sumatera Utara', 'South Sulawesi':'Sulawesi Selatan', 'West Nusa Tenggara':'Nusa Tenggara Barat' };
       data.forEach(r => {
         const s = SLC_LOCATIONS.find(x => x.key === String(r.name).toLowerCase());
         if (!s) return;
-        ['region','city','pic'].forEach(f => { if (r[f]) s[f] = r[f]; });
-        if (r.province) s.province = PROV[r.province] || r.province;
+        ['region','city','pic'].forEach(f => { if (r[f]) s[f] = String(r[f]).trim(); });
+        if (r.province) s.province = r.province;
         if (r.altitude) s.alt = String(r.altitude).replace('.', ',') + ' mdpl';
         if (r.area_m2 && Number(r.area_m2)) s.area = r.area_m2;
         const [lat, lng] = String(r.coordinate || '').split(',').map(parseFloat);
