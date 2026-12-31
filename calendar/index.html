@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Technical Agronomy Event Schedule Dashboard</title>
+  <link rel="icon" type="image/png" href="../TechAg_logo.png">
 <style>
   :root {
     --bg: #f3f6fa;
@@ -777,6 +778,9 @@
   .auth-note { margin-top:16px; padding-top:13px; border-top:1px solid #e2e8f0; font-size:0.72rem; color:#64748b; text-align:center; line-height:1.45; }
   .auth-user-badge { display:none; align-items:center; gap:8px; font-size:0.72rem; color:#334155; background:#f8fafc; border:1px solid #dbe3ef; border-radius:8px; padding:5px 9px; }
   .auth-user-badge button { border:none; background:#fee2e2; color:#991b1b; font-weight:700; font-size:0.7rem; padding:4px 8px; border-radius:6px; cursor:pointer; }
+.logo-petani{height:34px;width:auto}
+.slide-brand-bar .logo-petani{height:30px}
+@media(max-width:600px){.logo-petani{height:28px}}
 </style>
 </head>
 <body class="auth-locked">
@@ -789,6 +793,8 @@
       <img src="Syngenta_logo.png" alt="Syngenta" />
       <span class="brand-divider"></span>
       <img src="TechAg_logo.png" alt="TechAg" />
+      <span class="brand-divider" aria-hidden="true"></span>
+      <img src="../PetaniMaju_logo.png" alt="Petani Maju" class="logo-petani" />
     </div>
     <h2 class="auth-title" id="auth-title">Event Calendar Tech Ag Dashboard</h2>
     <p class="auth-sub" id="auth-sub">Please sign in to view the 2027 Event Calendar and TechAg Plan Schedule.</p>
@@ -824,11 +830,14 @@
         <img src="NK_logo.png" alt="NK" class="logo-nk" />
         <span class="brand-divider"></span>
         <img src="TechAg_logo.png" alt="TechAg ID Technical Agronomy" class="logo-techag" />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <img src="../PetaniMaju_logo.png" alt="Petani Maju" class="logo-petani" />
       </div>
       <h1>Technical Agronomy Event Schedule</h1>
       <p>Click any date pill to revise, or hover a cell and click <strong>+</strong> to add</p>
     </div>
     <div class="header-actions">
+      <a class="btn btn-light" href="../index.html" style="text-decoration:none">&#8592; Kembali ke Landing</a>
       <button class="btn btn-accent" data-global-edit onclick="openAddModal()">+ Add Event</button>
       <button class="btn btn-light" data-global-edit onclick="saveUpdatedHtml()" title="Download a backup HTML copy.">Save Updated HTML (Backup)</button>
       <button class="btn btn-light" data-global-edit onclick="exportCSV()">Export CSV</button>
@@ -959,6 +968,8 @@
             <img src="Syngenta_logo.png" alt="Syngenta" class="logo-syngenta" />
             <img src="NK_logo.png" alt="NK" class="logo-nk" />
             <img src="TechAg_logo.png" alt="TechAg ID Technical Agronomy" class="logo-techag" />
+            <span class="brand-divider" aria-hidden="true"></span>
+            <img src="../PetaniMaju_logo.png" alt="Petani Maju" class="logo-petani" />
           </div>
           <div class="tl-kpi-strip" id="tlKpiStrip"></div>
         </div>
@@ -997,6 +1008,8 @@
           <img src="Syngenta_logo.png" alt="Syngenta" class="logo-syngenta" />
           <img src="NK_logo.png" alt="NK" class="logo-nk" />
           <img src="TechAg_logo.png" alt="TechAg ID Technical Agronomy" class="logo-techag" />
+          <span class="brand-divider" aria-hidden="true"></span>
+          <img src="../PetaniMaju_logo.png" alt="Petani Maju" class="logo-petani" />
         </div>
         <div class="grid-toolbar-btns" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
           <button class="btn btn-outline btn-sm active-mode" id="btn-mode-ppt" onclick="setGridMode('ppt')">Simple</button>
