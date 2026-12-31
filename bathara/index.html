@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Monitoring Iklim Mikro & Risiko Penyakit & Hama Jagung — SLC Probolinggo (Offline)</title>
+    <!-- Satu login terpusat di Landing Page: cek sesi sebelum membuka dashboard -->
+    <script>
+    (function(){
+      var ok = false;
+      try {
+        var flag = JSON.parse(localStorage.getItem('techag_auth') || 'null');
+        if (flag && flag.expires_at && flag.expires_at * 1000 > Date.now()) ok = true;
+        var tok = JSON.parse(localStorage.getItem('sb-dbxprxubmacicwenjtzg-auth-token') || 'null');
+        if (tok && tok.access_token && (!tok.expires_at || tok.expires_at * 1000 > Date.now())) ok = true;
+      } catch(e) {}
+      if (!ok) location.replace('../index.html#login');
+    })();
+    </script>
+    <!-- CSS Mandiri 100% Offline (Tanpa Ketergantungan CDN Internet) -->
+    <style>
+        :root {
+            --blue: #004896; --blue-dark: #002f63; --blue-mid: #0060a8;
+            --green: #7fca3f; --green-dark: #5aa828; --teal: #0097a7;
+            --bg: #f3f7fb; --surface: #ffffff; --ink: #17324d; --muted: #62788d;
+            --line: #dfe8f1; --amber: #d97706; --rose: #e05a6a;
+            --shadow: 0 8px 24px rgba(0, 40, 80, 0.08);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; font-family: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--ink);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+
+        /* Layout & Container */
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 1rem; }
+        @media (min-width: 640px) { .container { padding: 0 1.5rem; } }
+        @media (min-width: 1024px) { .container { padding: 0 2rem; } }
+
+        /* Header Korporat Syngenta TechAg */
+        .app-header {
+            background: linear-gradient(120deg, #002f63 0%, #004896 55%, #0a6a8a 100%);
+            border-bottom: 3px solid #7fca3f;
+            box-shadow: 0 8px 24px rgba(0, 40, 80, 0.14);
+            padding: 1.25rem 0 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .app-header::before {
+            content: ''; position: absolute; right: -70px; top: -90px;
+            width: 260px; height: 260px; border-radius: 50%;
+            border: 32px solid rgba(255, 255, 255, 0.05); pointer-events: none;
+        }
+        .app-header > .container { position: relative; z-index: 1; }
+        .header-top {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        @media (min-width: 768px) {
+            .header-top { flex-direction: row; align-items: flex-start; }
+        }
+        .header-actions {
+            display: flex; align-items: center; gap: 0.65rem;
+            flex-wrap: wrap; flex-shrink: 0;
+        }
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.5rem 0.9rem; border-radius: 0.6rem;
+            background: #ffffff; color: #004896;
+            font-size: 0.75rem; font-weight: 800; letter-spacing: 0.01em;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 4px 12px rgba(0, 40, 80, 0.14);
+            transition: all 0.15s ease; white-space: nowrap;
+        }
+        .btn-back:hover { background: #7fca3f; color: #002f63; border-color: #7fca3f; transform: translateY(-1px); }
+        .brand-wrap { display: flex; align-items: flex-start; gap: 0.875rem; }
+        .brand-logos-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.9rem;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(127, 202, 63, 0.6);
+            border-radius: 0.85rem;
+            padding: 0.5rem 1rem;
+            box-shadow: 0 4px 12px rgba(0, 40, 80, 0.18);
+            margin-bottom: 1rem;
+        }
+        .brand-logo-item {
+            height: 28px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+        .brand-logo-divider {
+            width: 1px;
+            height: 22px;
+            background: #334e68;
+        }
+        .brand-icon {
+            width: 3.25rem; height: 3.25rem;
+            border-radius: 1rem;
+            background: rgba(127, 202, 63, 0.18);
+            border: 1px solid rgba(127, 202, 63, 0.5);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .badge-live {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.2rem 0.65rem;
+            border-radius: 9999px;
+            background: rgba(127, 202, 63, 0.18);
+            border: 1px solid rgba(127, 202, 63, 0.55);
+            color: #d9f5b8;
+            font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.35rem;
+        }
+        .pulse-dot {
+            width: 6px; height: 6px; border-radius: 50%; background: #7fca3f;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+        .app-title { font-size: 1.35rem; font-weight: 800; color: #ffffff; line-height: 1.25; }
+        @media (min-width: 768px) { .app-title { font-size: 1.65rem; } }
+        .app-sub { font-size: 0.8rem; color: rgba(230, 242, 255, 0.88); margin-top: 0.3rem; }
+        .app-meta { font-size: 0.72rem; color: #9edc63; margin-top: 0.2rem; }
+
+        /* Language Switcher */
+        .lang-group {
+            display: inline-flex; align-items: center;
+            background: rgba(0, 47, 99, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 0.75rem;
+            padding: 0.25rem;
+            flex-shrink: 0;
+        }
+        .lang-btn {
+            padding: 0.35rem 0.8rem;
+            border-radius: 0.55rem;
+            font-size: 0.75rem; font-weight: 800;
+            border: none; cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .lang-btn.active { background: #7fca3f; color: #002f63; }
+        .lang-btn.inactive { background: transparent; color: #e6f2ff; }
+        .lang-btn.inactive:hover { color: #ffffff; }
+
+        /* Dropdown Panel */
+        .controls-grid {
+            display: grid; grid-template-columns: 1fr; gap: 0.875rem; margin-top: 1.25rem;
+        }
+        @media (min-width: 768px) { .controls-grid { grid-template-columns: repeat(3, 1fr); } }
+        .control-box {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 1rem;
+            padding: 0.875rem;
+            box-shadow: 0 4px 14px rgba(0, 40, 80, 0.12);
+        }
+        .control-box.emerald { border: 1px solid rgba(90, 168, 40, 0.35); }
+        .control-box.amber { border: 1px solid rgba(217, 119, 6, 0.45); }
+        .control-label {
+            display: block; font-size: 0.68rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem;
+        }
+        .control-label.emerald { color: #3f7d18; }
+        .control-label.amber { color: #b45309; }
+        .select-wrap { position: relative; }
+        .form-select {
+            width: 100%; appearance: none;
+            background: #ffffff; color: #17324d;
+            border: 1px solid #c8d9e8;
+            border-radius: 0.75rem;
+            padding: 0.6rem 2.25rem 0.6rem 0.85rem;
+            font-size: 0.85rem; font-weight: 600; cursor: pointer;
+        }
+        .control-box.amber .form-select { border-color: #f0cf9b; }
+        .form-select:focus { outline: 2px solid rgba(0, 72, 150, 0.35); border-color: #004896; }
+        .select-arrow {
+            position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%);
+            pointer-events: none; width: 1rem; height: 1rem;
+        }
+
+        /* Main Sections & Grids */
+        .main-content { padding: 1.5rem 0 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 1024px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+        .grid-sim { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; }
+        @media (min-width: 1024px) { .grid-sim { grid-template-columns: 5fr 7fr; } }
+
+        .grid-charts-top { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+        @media (min-width: 768px) { .grid-charts-top { grid-template-columns: 1fr 1fr; } }
+
+        .grid-cards-3 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 768px) { .grid-cards-3 { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .grid-cards-3 { grid-template-columns: repeat(3, 1fr); } }
+
+        /* Card Styles */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+        }
+        @media (min-width: 640px) { .card { padding: 1.4rem; } }
+
+        .card-header-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+        }
+        .kpi-label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #62788d; }
+        .kpi-score-row { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.85rem 0; }
+        .kpi-big-num { font-size: 2.65rem; font-weight: 800; color: #002f63; line-height: 1; }
+        .kpi-denom { font-size: 0.85rem; font-weight: 600; color: #62788d; }
+
+        /* Status Badges & Progress Bars */
+        .status-badge {
+            padding: 0.25rem 0.7rem; border-radius: 9999px;
+            font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em;
+            border: 1px solid transparent; white-space: nowrap;
+        }
+        .badge-critical { background: #fdecef; color: #b91c3c; border-color: #f3c2cb; }
+        .badge-alert { background: #fff5e3; color: #a86200; border-color: #f6d9a6; }
+        .badge-low { background: #eef8e4; color: #2f7d32; border-color: #c8e6a9; }
+
+        .text-critical { color: #c6283d; }
+        .text-alert { color: #b45309; }
+        .text-low { color: #2f7d32; }
+
+        .progress-track { width: 100%; height: 0.55rem; background: #e6eef6; border-radius: 9999px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 9999px; transition: width 0.25s ease, background-color 0.25s ease; }
+        .fill-critical { background: #e05a6a; }
+        .fill-alert { background: #d97706; }
+        .fill-low { background: #5aa828; }
+
+        .info-box-dark {
+            background: #f3f8fc;
+            border: 1px solid #dfe8f1;
+            border-radius: 0.75rem;
+            padding: 0.8rem;
+            font-size: 0.78rem;
+            color: #334e68;
+            line-height: 1.5;
+        }
+
+        /* Sliders */
+        .slider-group { display: flex; flex-direction: column; gap: 0.35rem; }
+        .slider-top { display: flex; justify-content: space-between; align-items: center; }
+        .slider-title { font-size: 0.78rem; font-weight: 700; color: #17324d; }
+        .slider-pill {
+            font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.55rem;
+            border-radius: 0.4rem; border: 1px solid transparent;
+        }
+        .pill-emerald { background: #eef8e4; color: #2f7d32; border-color: #c8e6a9; }
+        .pill-sky { background: #e6f4fb; color: #0060a8; border-color: #bfe0f5; }
+        .pill-indigo { background: #eef0ff; color: #3949ab; border-color: #d3d8ff; }
+        .pill-amber { background: #fff5e3; color: #a86200; border-color: #f6d9a6; }
+
+        input[type="range"] {
+            width: 100%; height: 6px; border-radius: 999px; background: #dfe8f1; cursor: pointer;
+            accent-color: #5aa828;
+        }
+        .slider-ticks { display: flex; justify-content: space-between; font-size: 0.65rem; color: #62788d; }
+
+        .btn-reset {
+            padding: 0.35rem 0.75rem; font-size: 0.75rem; font-weight: 700;
+            border-radius: 0.5rem; background: #004896; color: #ffffff;
+            border: 1px solid #004896; cursor: pointer; transition: background 0.15s;
+        }
+        .btn-reset:hover { background: #002f63; }
+
+        .mini-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding-top: 0.25rem; }
+        .mini-stat {
+            background: #f7fafd; border: 1px solid #dfe8f1;
+            border-radius: 0.75rem; padding: 0.7rem;
+        }
+        .mini-stat-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #62788d; display: block; }
+        .mini-stat-val { font-size: 0.95rem; font-weight: 800; margin-top: 0.2rem; display: block; }
+
+        /* Chart Containers */
+        .chart-badge {
+            display: inline-block; padding: 0.15rem 0.5rem; border-radius: 0.35rem;
+            font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+            margin-bottom: 0.35rem;
+        }
+        .chart-title { font-size: 0.92rem; font-weight: 800; color: #002f63; }
+        .chart-sub { font-size: 0.72rem; color: #62788d; margin-top: 0.15rem; margin-bottom: 0.75rem; }
+        .canvas-box { position: relative; width: 100%; height: 285px; }
+        .canvas-box-wide { position: relative; width: 100%; height: 300px; }
+        canvas { display: block; width: 100%; height: 100%; }
+
+        /* OPT Detail Cards */
+        .opt-card {
+            background: var(--surface); border: 1px solid var(--line); border-radius: 1rem;
+            padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem;
+            box-shadow: var(--shadow);
+        }
+        .cat-tag {
+            display: inline-block; padding: 0.15rem 0.45rem; font-size: 0.6rem;
+            font-weight: 800; border-radius: 0.3rem; border: 1px solid transparent;
+        }
+        .cat-pest { background: #fff5e3; color: #a86200; border-color: #f6d9a6; }
+        .cat-disease { background: #e6f4fb; color: #0060a8; border-color: #bfe0f5; }
+
+        /* Matrix Table */
+        .table-wrap { overflow-x: auto; border-radius: 0.75rem; border: 1px solid #dfe8f1; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        thead tr { background: #004896; color: #ffffff; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        th, td { padding: 0.85rem 1rem; vertical-align: top; }
+        tbody tr { border-top: 1px solid #e6eef6; font-size: 0.78rem; }
+        tbody tr:hover { background: #f3f8fc; }
+
+        /* Footer Notice */
+        .offline-footer {
+            border-top: 1px solid #dfe8f1;
+            padding: 1.1rem 0;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #62788d;
+            background: #eaf1f7;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =================================================================== -->
+    <!-- 1. HEADER UTAMA (TEMA HIJAU GELAP KORPORAT SYNGENTA TECHAG)         -->
+    <!-- =================================================================== -->
+    <header class="app-header">
+        <div class="container">
+            <!-- Wadah 3 Logo Korporat (Sejajar Presisi dengan Container) -->
+            <div class="brand-logos-bar">
+                <img src="./Syngenta_logo.png" alt="Syngenta" class="brand-logo-item">
+                <span class="brand-logo-divider"></span>
+                <img src="./NK_logo.png" alt="NK" class="brand-logo-item">
+                <span class="brand-logo-divider"></span>
+                <img src="./TechAg_logo.png" alt="TechAg" class="brand-logo-item" style="height: 34px;">
+            </div>
+
+            <div class="header-top">
+                <div class="brand-wrap">
+                    <div class="brand-icon">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7fca3f" stroke-width="2">
+                            <circle cx="12" cy="12" r="7" />
+                            <path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                            <path stroke-linecap="round" d="M9.5 12h5M12 9.5v5" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="badge-live">
+                            <span class="pulse-dot"></span>
+                            <span data-i18n="headerBadge">SISTEM PERINGATAN DINI OPT JAGUNG • SLC PROBOLINGGO</span>
+                        </div>
+                        <h1 class="app-title" data-i18n="headerTitle">
+                            Dashboard Monitoring Iklim Mikro & Risiko Penyakit & Hama Jagung
+                        </h1>
+                        <p class="app-sub" data-i18n="headerLoc">
+                            Syngenta Learning Center (SLC) Probolinggo — Jl. Brawijaya, Lemahkembar, Sumberasih, Kab. Probolinggo
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Aksi Header: Kembali ke Landing + Toggle Bilingual ID / EN -->
+                <div class="header-actions">
+                    <a class="btn-back" href="../index.html">&#8592; Kembali ke Landing</a>
+                    <div class="lang-group" role="group" aria-label="Language Switcher">
+                        <button type="button" id="langIdBtn" class="lang-btn active">ID</button>
+                        <button type="button" id="langEnBtn" class="lang-btn inactive">EN</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- 2. PANEL KONTROL SIMULASI VARIETAS, FASE & IKLIM (3 DROPDOWN)   -->
+            <!-- =============================================================== -->
+            <div class="controls-grid">
+                <div class="control-box emerald">
+                    <label for="varietySelect" class="control-label emerald" data-i18n="varietyLabel">
+                        PILIHAN VARIETAS JAGUNG HIBRIDA
+                    </label>
+                    <div class="select-wrap">
+                        <select id="varietySelect" class="form-select">
+                            <option value="all_varieties" data-i18n="optVarietyAll">Semua Varietas (NK Sumo Sakti, NK Perkasa Sakti, SMI 923)</option>
+                            <option value="sumo_sakti" selected>NK Sumo Sakti</option>
+                            <option value="perkasa_sakti">NK Perkasa Sakti</option>
+                            <option value="smi_923">SMI 923</option>
+                        </select>
+                        <svg class="select-arrow" fill="none" stroke="#5aa828" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="control-box emerald">
+                    <label for="stageSelect" class="control-label emerald" data-i18n="stageLabel">
+                        FASE PERTUMBUHAN JAGUNG
+                    </label>
+                    <div class="select-wrap">
+                        <select id="stageSelect" class="form-select">
+                            <option value="VE_V5" data-i18n="optStage1">Perkecambahan & Bibit Awal (VE - V5)</option>
+                            <option value="V6_VT" selected data-i18n="optStage2">Vegetatif Lanjut (V6 - VT)</option>
+                            <option value="R1_R3" data-i18n="optStage3">Pembungaan & Pengisian Biji (R1 - R3)</option>
+                            <option value="R4_R6" data-i18n="optStage4">Pemasakan Biji (R4 - R6)</option>
+                        </select>
+                        <svg class="select-arrow" fill="none" stroke="#5aa828" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="control-box amber">
+                    <label for="seasonSelect" class="control-label amber" data-i18n="seasonLabel">
+                        SKENARIO / MUSIM IKLIM MIKRO SLC PROBOLINGGO
+                    </label>
+                    <div class="select-wrap">
+                        <select id="seasonSelect" class="form-select">
+                            <option value="hujan" data-i18n="optSeasonRain">Musim Hujan (Lembab Tinggi)</option>
+                            <option value="pancaroba" selected data-i18n="optSeasonTransition">Musim Peralihan / Pancaroba</option>
+                            <option value="kemarau" data-i18n="optSeasonDry">Musim Kemarau (Panas Kering)</option>
+                            <option value="kustom" data-i18n="optSeasonCustom">Mode Simulasi Manual (Kustom)</option>
+                        </select>
+                        <svg class="select-arrow" fill="none" stroke="#b45309" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- KONTEN UTAMA DASHBOARD                                              -->
+    <!-- =================================================================== -->
+    <main class="container main-content">
+
+        <!-- =============================================================== -->
+        <!-- 3. KARTU UTAMA KPI RISIKO & ANCAMAN OPT DOMINAN                 -->
+        <!-- =============================================================== -->
+        <section class="grid-2">
+            <!-- Kartu 1: Indeks Risiko OPT Gabungan -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div class="card-header-row">
+                    <span class="kpi-label" data-i18n="kpiCombinedTitle">
+                        INDEKS RISIKO OPT JAGUNG GABUNGAN (7 TARGET)
+                    </span>
+                    <span id="kpiStatusBadge" class="status-badge badge-critical">KRITIS / TINGGI</span>
+                </div>
+
+                <div class="kpi-score-row">
+                    <span id="kpiCombinedScore" class="kpi-big-num font-mono">83%</span>
+                    <span class="kpi-denom">/ 100%</span>
+                </div>
+
+                <div class="progress-track" style="margin-bottom:0.75rem;">
+                    <div id="kpiCombinedBar" class="progress-fill fill-critical" style="width: 83%"></div>
+                </div>
+
+                <p id="kpiCombinedAdvice" style="font-size:0.82rem; color:#334e68;">
+                    Bahaya epidemi OPT jagung! Segera lakukan inspeksi aktual kondisi tanaman pada varietas terpilih.
+                </p>
+            </div>
+
+            <!-- Kartu 2: Ancaman OPT Dominan -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div class="card-header-row">
+                    <span class="kpi-label" data-i18n="kpiDominantTitle">
+                        ANCAMAN OPT DOMINAN SAAT INI
+                    </span>
+                    <span style="width:2rem; height:2rem; border-radius:0.6rem; background:rgba(224, 90, 106, 0.12); border:1px solid rgba(224, 90, 106, 0.35); display:flex; align-items:center; justify-content:center;">
+                        <svg width="16" height="16" fill="none" stroke="#e05a6a" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                        </svg>
+                    </span>
+                </div>
+
+                <div style="margin:0.75rem 0;">
+                    <h2 id="kpiDominantName" style="font-size:1.35rem; font-weight:800; color:#002f63;">
+                        Bulai Jagung (Downy Mildew)
+                    </h2>
+                    <p id="kpiDominantMeta" class="text-critical" style="font-size:0.82rem; font-weight:700; margin-top:0.25rem;">
+                        Skor: 88% • Organ: Daun Muda & Titik Tumbuh
+                    </p>
+                </div>
+
+                <div class="info-box-dark">
+                    <strong style="color:#2f7d32;" data-i18n="dominantTriggerLabel">Pemicu Iklim Utama:</strong>
+                    <span id="kpiDominantTrigger">Kelembaban relatif tinggi (82%) disertai embun malam tebal memicu sporulasi konidia Peronosclerospora maydis di plot uji Probolinggo.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 4. PANEL PARAMETER IKLIM MIKRO + DIAGRAM RADAR, BATANG & TREN   -->
+        <!-- =============================================================== -->
+        <section class="grid-sim">
+
+            <!-- Kolom Kiri: Parameter Iklim Mikro SLC Probolinggo -->
+            <div class="card" style="display:flex; flex-direction:column; gap:1.15rem;">
+                <div class="card-header-row" style="border-bottom:1px solid #dfe8f1; padding-bottom:0.85rem;">
+                    <div>
+                        <h2 style="font-size:1rem; font-weight:800; color:#002f63;" data-i18n="paramPanelTitle">
+                            Parameter Iklim Mikro SLC Probolinggo
+                        </h2>
+                        <p style="font-size:0.74rem; color:#62788d; margin-top:0.15rem;" data-i18n="paramPanelSub">
+                            Geser slider untuk simulasi real-time (otomatis ke Mode Kustom)
+                        </p>
+                    </div>
+                    <button type="button" id="resetPresetBtn" class="btn-reset" data-i18n="resetBtn">Reset</button>
+                </div>
+
+                <!-- Slider 1: Suhu -->
+                <div class="slider-group">
+                    <div class="slider-top">
+                        <label for="tempSlider" class="slider-title" data-i18n="sliderTempLabel">Suhu Udara Rata-rata (°C)</label>
+                        <span id="tempVal" class="slider-pill pill-emerald font-mono">31.0 °C</span>
+                    </div>
+                    <input id="tempSlider" type="range" min="22" max="38" step="0.5" value="31">
+                    <div class="slider-ticks font-mono"><span>22°C</span><span>30°C</span><span>38°C</span></div>
+                </div>
+
+                <!-- Slider 2: RH -->
+                <div class="slider-group">
+                    <div class="slider-top">
+                        <label for="rhSlider" class="slider-title" data-i18n="sliderRhLabel">Kelembaban Relatif / RH (%)</label>
+                        <span id="rhVal" class="slider-pill pill-sky font-mono">82 %</span>
+                    </div>
+                    <input id="rhSlider" type="range" min="45" max="98" step="1" value="82" style="accent-color:#0097a7;">
+                    <div class="slider-ticks font-mono"><span>45%</span><span>72%</span><span>98%</span></div>
+                </div>
+
+                <!-- Slider 3: Curah Hujan -->
+                <div class="slider-group">
+                    <div class="slider-top">
+                        <label for="rainSlider" class="slider-title" data-i18n="sliderRainLabel">Curah Hujan & Embun Malam (mm/mgg)</label>
+                        <span id="rainVal" class="slider-pill pill-indigo font-mono">95 mm/mgg</span>
+                    </div>
+                    <input id="rainSlider" type="range" min="0" max="250" step="5" value="95" style="accent-color:#3b82d6;">
+                    <div class="slider-ticks font-mono"><span>0 mm</span><span>125 mm</span><span>250 mm</span></div>
+                </div>
+
+                <!-- Slider 4: Kecepatan Angin -->
+                <div class="slider-group">
+                    <div class="slider-top">
+                        <label for="windSlider" class="slider-title" data-i18n="sliderWindLabel">Kecepatan Angin (km/jam)</label>
+                        <span id="windVal" class="slider-pill pill-amber font-mono">24 km/jam</span>
+                    </div>
+                    <input id="windSlider" type="range" min="5" max="45" step="1" value="24" style="accent-color:#d97706;">
+                    <div class="slider-ticks font-mono"><span>5 km/j</span><span>25 km/j</span><span>45 km/j</span></div>
+                </div>
+
+                <!-- Indikator Mikroklimat Turunan -->
+                <div class="mini-stat-grid">
+                    <div class="mini-stat">
+                        <span class="mini-stat-label" data-i18n="dewPointLabel">Titik Embun Malam</span>
+                        <span id="derivedDewPoint" class="mini-stat-val font-mono" style="color:#0060a8;">27.4 °C</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-stat-label" data-i18n="leafWetLabel">Kebasahan Daun (LWD)</span>
+                        <span id="derivedLeafWetness" class="mini-stat-val font-mono" style="color:#b45309;">~9.5 jam/hari</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Diagram Jaring Laba-Laba + Grafik Batang + Grafik Tren -->
+            <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                <div class="grid-charts-top">
+                    <!-- Diagram 1: Diagram Jaring Laba-Laba (Radar Canvas Mandiri) -->
+                    <div class="card">
+                        <span class="chart-badge pill-emerald">DIAGRAM 1 • JARING LABA-LABA (7 OPT)</span>
+                        <h3 class="chart-title" data-i18n="radarChartTitle">
+                            Diagram Jaring Laba-Laba 7 Penyakit & Hama Utama Jagung
+                        </h3>
+                        <p class="chart-sub" data-i18n="radarChartSub">
+                            Profil risiko 4 penyakit utama + 3 hama utama (Lalat Bibit, FAW, Penggerek Batang) terhadap ambang waspada (60%)
+                        </p>
+                        <div class="canvas-box">
+                            <canvas id="diseaseRadarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Diagram 2: Grafik Batang Horizontal (Canvas Mandiri) -->
+                    <div class="card">
+                        <span class="chart-badge pill-sky">DIAGRAM 2 • SKOR REAL-TIME</span>
+                        <h3 class="chart-title" data-i18n="barChartTitle">
+                            Skor Risiko 7 Penyakit & Hama Jagung (%)
+                        </h3>
+                        <p class="chart-sub" data-i18n="barChartSub">
+                            Peringkat intensitas kerentanan berdasarkan iklim mikro & fase tanam aktif
+                        </p>
+                        <div class="canvas-box">
+                            <canvas id="diseaseBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagram 3: Tren Korelasi 12 Bulan SLC Probolinggo (Canvas Mandiri) -->
+                <div class="card">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.75rem; margin-bottom:0.75rem;">
+                        <div>
+                            <h3 class="chart-title" data-i18n="chart2Title">
+                                Tren Korelasi Iklim Mikro vs Insidensi 7 OPT (12 Bulan SLC Probolinggo)
+                            </h3>
+                            <p class="chart-sub" style="margin-bottom:0;" data-i18n="chart2Sub">
+                                Pola musiman Curah Hujan & RH (%) terhadap dinamika 4 Penyakit & 3 Hama (Atherigona, FAW, Penggerek Batang)
+                            </p>
+                        </div>
+                        <div style="display:inline-flex; gap:0.35rem; background:#eaf1f7; padding:0.25rem; border-radius:0.65rem; border:1px solid #dfe8f1;">
+                            <button type="button" data-trend-filter="ALL" class="trend-filter-btn lang-btn active" style="font-size:0.68rem; padding:0.25rem 0.6rem;">Semua (7)</button>
+                            <button type="button" data-trend-filter="Penyakit" class="trend-filter-btn lang-btn inactive" style="font-size:0.68rem; padding:0.25rem 0.6rem;">Penyakit (4)</button>
+                            <button type="button" data-trend-filter="Hama" class="trend-filter-btn lang-btn inactive" style="font-size:0.68rem; padding:0.25rem 0.6rem;">Hama (3)</button>
+                        </div>
+                    </div>
+                    <div class="canvas-box-wide">
+                        <canvas id="seasonalCorrelationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 5. KARTU DETAIL 7 TARGET OPT JAGUNG SLC PROBOLINGGO             -->
+        <!-- =============================================================== -->
+        <section style="display:flex; flex-direction:column; gap:1rem;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:0.75rem;">
+                <div>
+                    <h2 style="font-size:1.12rem; font-weight:800; color:#002f63;" data-i18n="cardsSectionTitle">
+                        Evaluasi Epidemiologi 7 Penyakit & Hama Utama Jagung — SLC Probolinggo
+                    </h2>
+                    <p style="font-size:0.78rem; color:#62788d; margin-top:0.2rem;" data-i18n="cardsSectionSub">
+                        Analisis kerentanan 4 penyakit utama & 3 hama utama berdasarkan iklim mikro, fase tanam, dan profil varietas terpilih
+                    </p>
+                </div>
+                <div style="display:inline-flex; gap:0.35rem; background:#eaf1f7; padding:0.3rem; border-radius:0.75rem; border:1px solid #dfe8f1;">
+                    <button type="button" data-card-filter="ALL" class="card-filter-btn lang-btn active">Semua (7)</button>
+                    <button type="button" data-card-filter="Penyakit" class="card-filter-btn lang-btn inactive">Penyakit (4)</button>
+                    <button type="button" data-card-filter="Hama" class="card-filter-btn lang-btn inactive">Hama (3)</button>
+                </div>
+            </div>
+
+            <div id="diseaseCardsGrid" class="grid-cards-3">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 6. MATRIKS AMBANG BATAS IKLIM & PROTOKOL MITIGASI OPT JAGUNG    -->
+        <!-- =============================================================== -->
+        <section class="card" style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="card-header-row" style="flex-wrap:wrap; border-bottom:1px solid #dfe8f1; padding-bottom:0.9rem;">
+                <div>
+                    <h2 style="font-size:1.05rem; font-weight:800; color:#002f63;" data-i18n="matrixTitle">
+                        Matriks Ambang Batas Iklim & Protokol Mitigasi OPT Jagung
+                    </h2>
+                    <p style="font-size:0.76rem; color:#62788d; margin-top:0.15rem;" data-i18n="matrixSub">
+                        Acuan teknis pengamatan dan pengendalian 4 penyakit & 3 hama utama jagung di SLC Probolinggo
+                    </p>
+                </div>
+                <span id="matrixVarietyBadge" class="slider-pill pill-emerald font-mono">
+                    Varietas: NK Sumo Sakti
+                </span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="colDisease">Target Penyakit / Hama</th>
+                            <th data-i18n="colThreshold">Ambang Batas Kritis Iklim</th>
+                            <th data-i18n="colVulnerable">Fase Paling Rentan</th>
+                            <th data-i18n="colMitigation">Tindakan Pencegahan & Mitigasi SLC Probolinggo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="thresholdMatrixBody">
+                        <!-- Diisi dinamis oleh JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="offline-footer">
+        <div class="container">
+            Tech Ag ID
+        </div>
+    </footer>
+
+    <script>
+        // =====================================================================
+        // 1. STATE & PRESET SKENARIO MUSIM SLC PROBOLINGGO
+        //    (EDIT ANGKA DI BAGIAN INI UNTUK MENYESUAIKAN SKENARIO DEFAULT)
+        // =====================================================================
+        const state = {
+            lang: 'id',
+            variety: 'sumo_sakti',
+            stage: 'V6_VT',
+            season: 'pancaroba',
+            temp: 31.0,
+            rh: 82,
+            rain: 95,
+            wind: 24,
+            cardFilter: 'ALL',
+            trendFilter: 'ALL'
+        };
+
+        const varietyProfiles = {
+            all_varieties: {
+                name: 'Semua Varietas (NK Sumo Sakti, NK Perkasa Sakti, SMI 923)',
+                shortNameID: 'Semua Varietas (3 Hibrida)',
+                shortNameEN: 'All Varieties (3 Hybrids)',
+                noteID: 'Evaluasi gabungan ketiga hibrida: NK Sumo Sakti & NK Perkasa Sakti (seri Sakti tahan penggerek batang) vs SMI 923.',
+                noteEN: 'Combined evaluation of all three hybrids: NK Sumo Sakti & NK Perkasa Sakti (Sakti series resistant to stem borer) vs SMI 923.',
+                mult: { bulai: 0.98, faw: 1.01, penggerek: 0.42, atherigona: 1.01, karat: 0.97, hawar: 0.97, busuk: 0.92 }
+            },
+            sumo_sakti: {
+                name: 'NK Sumo Sakti',
+                noteID: 'Seri NK Sakti dengan ketahanan genetik terhadap hama Penggerek Batang Jagung (Ostrinia furnacalis); fokuskan proteksi pada penyakit daun & lalat bibit.',
+                noteEN: 'NK Sakti series with genetic resistance to Asian Corn Borer (Ostrinia furnacalis); focus protection on foliar diseases & shoot fly.',
+                mult: { bulai: 0.96, faw: 0.95, penggerek: 0.12, atherigona: 1.00, karat: 0.92, hawar: 0.95, busuk: 0.88 }
+            },
+            perkasa_sakti: {
+                name: 'NK Perkasa Sakti',
+                noteID: 'Seri NK Sakti tahan Penggerek Batang Jagung serta perakaran & batang kokoh (tahan rebah); tetap pantau lalat bibit & FAW pada fase vegetatif.',
+                noteEN: 'NK Sakti series resistant to Asian Corn Borer with strong root & stalk lodging tolerance; monitor shoot fly & FAW during vegetative stages.',
+                mult: { bulai: 0.95, faw: 0.95, penggerek: 0.12, atherigona: 1.00, karat: 0.95, hawar: 0.94, busuk: 0.84 }
+            },
+            smi_923: {
+                name: 'SMI 923',
+                noteID: 'Hibrida non-Sakti (rentan penggerek batang bila populasi ngengat tinggi); perketat pemantauan penggerek batang (V6–R3), bulai, serta karat daun.',
+                noteEN: 'Non-Sakti hybrid (susceptible to stem borer under high moth pressure); intensify stem borer (V6–R3), downy mildew, and rust scouting.',
+                mult: { bulai: 1.04, faw: 1.02, penggerek: 1.05, atherigona: 1.02, karat: 1.04, hawar: 1.03, busuk: 1.02 }
+            }
+        };
+
+        const seasonPresets = {
+            hujan: { temp: 27.5, rh: 91, rain: 195, wind: 14 },
+            pancaroba: { temp: 31.0, rh: 82, rain: 95, wind: 24 },
+            kemarau: { temp: 35.0, rh: 56, rain: 10, wind: 36 }
+        };
+
+        // =====================================================================
+        // 2. DATA TREN MUSIMAN 12 BULAN SLC PROBOLINGGO (JAN - DES)
+        //    (EDIT ARRAY DI BAWAH INI UNTUK MENGUBAH DATA GRAFIK 12 BULAN)
+        // =====================================================================
+        const seasonalData12Months = {
+            months: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+            rainMonthly: [235, 220, 185, 105, 65, 25, 10, 8, 15, 55, 115, 195],
+            rhMonthly: [91, 90, 88, 83, 79, 68, 60, 57, 62, 74, 82, 88],
+            bulaiTrend: [86, 84, 78, 72, 58, 34, 22, 19, 25, 48, 74, 83],
+            atherigonaTrend: [74, 76, 88, 91, 74, 46, 32, 28, 38, 68, 84, 80], // Termasuk puncak anomali tanam Maret-April
+            fawTrend: [66, 70, 84, 89, 82, 68, 56, 52, 60, 78, 86, 76], // Ulat Grayak Jagung (Spodoptera frugiperda)
+            borerTrend: [62, 65, 76, 82, 78, 64, 50, 46, 54, 72, 80, 70], // Penggerek Batang Jagung (Ostrinia furnacalis)
+            karatTrend: [58, 62, 70, 78, 74, 52, 40, 38, 44, 64, 75, 65],
+            hawarTrend: [82, 80, 74, 62, 46, 28, 18, 16, 20, 40, 64, 76],
+            busukTrend: [64, 60, 58, 70, 66, 48, 42, 40, 45, 62, 72, 68]
+        };
+
+        // =====================================================================
+        // 3. KAMUS TERJEMAHAN BILINGUAL (ID / EN)
+        // =====================================================================
+        const i18n = {
+            id: {
+                headerBadge: "SISTEM PERINGATAN DINI OPT JAGUNG • SLC PROBOLINGGO (OFFLINE READY)",
+                headerTitle: "Dashboard Monitoring Iklim Mikro & Risiko Penyakit & Hama Jagung",
+                headerLoc: "Syngenta Learning Center (SLC) Probolinggo — Jl. Brawijaya, Lemahkembar, Sumberasih, Kab. Probolinggo",
+                varietyLabel: "PILIHAN VARIETAS JAGUNG HIBRIDA",
+                optVarietyAll: "Semua Varietas (NK Sumo Sakti, NK Perkasa Sakti, SMI 923)",
+                stageLabel: "FASE PERTUMBUHAN JAGUNG",
+                optStage1: "Perkecambahan & Bibit Awal (VE - V5)",
+                optStage2: "Vegetatif Lanjut (V6 - VT)",
+                optStage3: "Pembungaan & Pengisian Biji (R1 - R3)",
+                optStage4: "Pemasakan Biji (R4 - R6)",
+                seasonLabel: "SKENARIO / MUSIM IKLIM MIKRO SLC PROBOLINGGO",
+                optSeasonRain: "Musim Hujan (Lembab Tinggi)",
+                optSeasonTransition: "Musim Peralihan / Pancaroba",
+                optSeasonDry: "Musim Kemarau (Panas Kering)",
+                optSeasonCustom: "Mode Simulasi Manual (Kustom)",
+                kpiCombinedTitle: "INDEKS RISIKO OPT JAGUNG GABUNGAN (7 TARGET)",
+                kpiDominantTitle: "ANCAMAN OPT DOMINAN SAAT INI",
+                dominantTriggerLabel: "Pemicu Iklim Utama:",
+                paramPanelTitle: "Parameter Iklim Mikro SLC Probolinggo",
+                paramPanelSub: "Geser slider untuk simulasi real-time (otomatis ke Mode Kustom)",
+                resetBtn: "Reset",
+                sliderTempLabel: "Suhu Udara Rata-rata (°C)",
+                sliderRhLabel: "Kelembaban Relatif / RH (%)",
+                sliderRainLabel: "Curah Hujan & Embun Malam (mm/mgg)",
+                sliderWindLabel: "Kecepatan Angin (km/jam)",
+                dewPointLabel: "Titik Embun Malam",
+                leafWetLabel: "Kebasahan Daun (LWD)",
+                radarChartTitle: "Diagram Jaring Laba-Laba 7 Penyakit & Hama Utama Jagung",
+                radarChartSub: "Profil risiko 4 penyakit utama + 3 hama utama (Lalat Bibit, FAW, Penggerek Batang) terhadap ambang waspada (60%)",
+                barChartTitle: "Skor Risiko 7 Penyakit & Hama Jagung (%)",
+                barChartSub: "Peringkat intensitas kerentanan berdasarkan iklim mikro, fase tanam, & varietas aktif",
+                chart2Title: "Tren Korelasi Iklim Mikro vs Insidensi 7 OPT (12 Bulan SLC Probolinggo)",
+                chart2Sub: "Pola musiman Curah Hujan & RH (%) terhadap dinamika 4 Penyakit & 3 Hama (Atherigona, FAW, Penggerek Batang)",
+                cardsSectionTitle: "Evaluasi Epidemiologi 7 Penyakit & Hama Utama Jagung — SLC Probolinggo",
+                cardsSectionSub: "Analisis kerentanan 4 penyakit utama & 3 hama utama berdasarkan iklim mikro, fase tanam, dan profil varietas terpilih",
+                matrixTitle: "Matriks Ambang Batas Iklim & Protokol Mitigasi OPT Jagung",
+                matrixSub: "Acuan teknis pengamatan dan pengendalian 4 penyakit & 3 hama utama jagung di SLC Probolinggo",
+                colDisease: "Target Penyakit / Hama",
+                colThreshold: "Ambang Batas Kritis Iklim",
+                colVulnerable: "Fase Paling Rentan",
+                colMitigation: "Tindakan Pencegahan & Mitigasi SLC Probolinggo"
+            },
+            en: {
+                headerBadge: "CORN PEST & DISEASE EARLY WARNING • SLC PROBOLINGGO (OFFLINE READY)",
+                headerTitle: "Microclimate & Corn Disease / Insect Pest Risk Monitoring Dashboard",
+                headerLoc: "Syngenta Learning Center (SLC) Probolinggo — Jl. Brawijaya, Lemahkembar, Sumberasih, Kab. Probolinggo",
+                varietyLabel: "HYBRID CORN VARIETY SELECTION",
+                optVarietyAll: "All Varieties (NK Sumo Sakti, NK Perkasa Sakti, SMI 923)",
+                stageLabel: "CORN GROWTH STAGE",
+                optStage1: "Emergence & Early Seedling (VE - V5)",
+                optStage2: "Late Vegetative (V6 - VT)",
+                optStage3: "Flowering & Grain Fill (R1 - R3)",
+                optStage4: "Kernel Maturation (R4 - R6)",
+                seasonLabel: "SLC PROBOLINGGO MICROCLIMATE SCENARIO / SEASON",
+                optSeasonRain: "Rainy Season (High Humidity)",
+                optSeasonTransition: "Transition Season / Pancaroba",
+                optSeasonDry: "Dry Season (Hot & Arid)",
+                optSeasonCustom: "Manual Simulation Mode (Custom)",
+                kpiCombinedTitle: "COMBINED CORN PEST & DISEASE RISK INDEX (7 TARGETS)",
+                kpiDominantTitle: "CURRENT DOMINANT THREAT",
+                dominantTriggerLabel: "Primary Climate Trigger:",
+                paramPanelTitle: "SLC Probolinggo Microclimate Parameters",
+                paramPanelSub: "Adjust sliders for real-time simulation (auto-switches to Custom Mode)",
+                resetBtn: "Reset",
+                sliderTempLabel: "Mean Air Temperature (°C)",
+                sliderRhLabel: "Relative Humidity / RH (%)",
+                sliderRainLabel: "Weekly Rainfall & Night Dew (mm/wk)",
+                sliderWindLabel: "Local Wind / Gending Wind Speed (km/h)",
+                dewPointLabel: "Night Dew Point",
+                leafWetLabel: "Leaf Wetness (LWD)",
+                radarChartTitle: "Spider Web Diagram of 7 Major Corn Diseases & Insect Pests",
+                radarChartSub: "Risk profile of 4 major diseases + 3 major pests (Shoot Fly, FAW, Stem Borer) against 60% alert threshold",
+                barChartTitle: "7 Corn Diseases & Pests Risk Score (%)",
+                barChartSub: "Susceptibility intensity ranking driven by microclimate, growth stage, & selected variety",
+                chart2Title: "Microclimate vs 7 OPT Incidence Correlation Trend (12 Months SLC Probolinggo)",
+                chart2Sub: "Seasonal Rainfall & RH (%) patterns vs 4 Diseases & 3 Insect Pests (Atherigona, FAW, Stem Borer)",
+                cardsSectionTitle: "Epidemiological Evaluation of 7 Major Corn Diseases & Pests — SLC Probolinggo",
+                cardsSectionSub: "Susceptibility evaluation of 4 major diseases & 3 insect pests driven by microclimate, growth stage, and selected hybrid",
+                matrixTitle: "Climate Threshold Matrix & Corn Pest/Disease Mitigation Protocol",
+                matrixSub: "Technical reference for 4 diseases & 3 insect pests scouting and control at SLC Probolinggo",
+                colDisease: "Target Disease / Pest",
+                colThreshold: "Critical Climate Threshold",
+                colVulnerable: "Most Vulnerable Stage",
+                colMitigation: "Prevention & Mitigation Actions at SLC Probolinggo"
+            }
+        };
+
+        // =====================================================================
+        // 4. MODEL EPIDEMIOLOGI 4 PENYAKIT + 3 HAMA UTAMA (7 TARGET OPT)
+        // =====================================================================
+        function gaussian(val, opt, sigma) {
+            return Math.exp(-Math.pow(val - opt, 2) / (2 * Math.pow(sigma, 2)));
+        }
+
+        function clamp(val, min = 6, max = 96) {
+            return Math.round(Math.min(max, Math.max(min, val)));
+        }
+
+        function evaluateCornRisks() {
+            const { variety, stage, temp, rh, rain, wind } = state;
+            const vProfile = varietyProfiles[variety] || varietyProfiles.sumo_sakti;
+            const vDisplayName = state.variety === 'all_varieties'
+                ? (state.lang === 'id' ? 'semua varietas (NK Sumo Sakti, NK Perkasa Sakti, SMI 923)' : 'all varieties (NK Sumo Sakti, NK Perkasa Sakti, SMI 923)')
+                : vProfile.name;
+            const vMult = vProfile.mult;
+
+            // 1. Bulai Jagung (Peronosclerospora maydis)
+            const dmTemp = gaussian(temp, 28.0, 4.2);
+            const dmRH = rh >= 78 ? Math.min(1, (rh - 70) / 24) : 0.18;
+            const dmDewRain = Math.min(1, rain / 110);
+            const dmStageMult = stage === 'VE_V5' ? 1.38 : (stage === 'V6_VT' ? 1.18 : 0.42);
+            const dmWindFactor = (wind >= 10 && wind <= 28) ? 1.08 : 0.94;
+            const bulaiScore = clamp((dmTemp * 34 + dmRH * 44 + dmDewRain * 22) * dmStageMult * dmWindFactor * vMult.bulai);
+
+            // 2. Lalat Bibit Jagung (Atherigona sp.) — Termasuk anomali tanam Maret fase generatif R1-R6
+            const athTemp = gaussian(temp, 30.0, 4.2);
+            const athRH = gaussian(rh, 81, 14);
+            const athRain = (rain >= 25 && rain <= 185) ? 1.05 : (rain > 185 ? 0.88 : 0.72);
+            const athWind = wind <= 28 ? 1.08 : 0.88;
+            const athStageMult = stage === 'VE_V5'
+                ? 1.36
+                : (stage === 'R1_R3' ? 1.24 : (stage === 'R4_R6' ? 1.14 : 0.78));
+            const atherigonaScore = clamp((athTemp * 42 + athRH * 36 + athRain * 22) * athWind * athStageMult * vMult.atherigona);
+
+            // 3. Ulat Grayak Jagung / FAW (Spodoptera frugiperda)
+            const fawTemp = gaussian(temp, 30.0, 4.5);
+            const fawRH = gaussian(rh, 78, 16);
+            const fawRain = rain > 180 ? 0.78 : (rain >= 20 && rain <= 130 ? 1.14 : 0.96);
+            const fawWind = wind <= 26 ? 1.10 : 0.90;
+            const fawStageMult = (stage === 'VE_V5' || stage === 'V6_VT') ? 1.26 : (stage === 'R1_R3' ? 1.04 : 0.72);
+            const fawScore = clamp((fawTemp * 45 + fawRH * 33 + 22) * fawRain * fawWind * fawStageMult * vMult.faw);
+
+            // 4. Penggerek Batang Jagung (Ostrinia furnacalis)
+            const borerTemp = gaussian(temp, 29.5, 4.4);
+            const borerRH = gaussian(rh, 80, 15);
+            const borerWind = wind <= 25 ? 1.16 : 0.84;
+            const borerStageMult = (stage === 'V6_VT' || stage === 'R1_R3') ? 1.24 : (stage === 'R4_R6' ? 0.96 : 0.65);
+            const borerScore = clamp((borerTemp * 44 + borerRH * 36 + (rain <= 160 ? 20 : 12)) * borerWind * borerStageMult * vMult.penggerek);
+
+            // 5. Karat Daun Jagung (Puccinia polysora)
+            const rustTemp = gaussian(temp, 30.0, 3.8);
+            const rustRH = rh >= 75 ? Math.min(1, (rh - 68) / 24) : 0.22;
+            const rustWind = (wind >= 15 && wind <= 35) ? 1.16 : 0.92;
+            const rustStageMult = (stage === 'R1_R3') ? 1.26 : (stage === 'V6_VT' ? 1.12 : 0.88);
+            const karatScore = clamp((rustTemp * 42 + rustRH * 38 + (rain / 250) * 20) * rustWind * rustStageMult * vMult.karat);
+
+            // 6. Hawar Daun Jagung (Exserohilum turcicum)
+            const nclbTemp = gaussian(temp, 25.0, 4.0);
+            const nclbRH = rh >= 80 ? Math.min(1, (rh - 72) / 22) : 0.20;
+            const nclbRain = Math.min(1, rain / 130);
+            const nclbStageMult = (stage === 'V6_VT' || stage === 'R1_R3') ? 1.24 : 0.85;
+            const hawarScore = clamp((nclbTemp * 36 + nclbRH * 38 + nclbRain * 26) * nclbStageMult * vMult.hawar);
+
+            // 7. Busuk Batang & Tongkol (Fusarium / Diplodia) — Sinergi luka penggerek batang
+            const fusTemp = gaussian(temp, 32.0, 4.2);
+            const fusFluctuation = (temp >= 30 && (rh >= 78 || rain >= 70)) ? 1.18 : 0.88;
+            const fusRH = Math.min(1, Math.max(0.25, (rh - 55) / 38));
+            const borerSynergy = (borerScore / 100) * 14;
+            const fusStageMult = (stage === 'R4_R6') ? 1.32 : (stage === 'R1_R3' ? 1.18 : (stage === 'V6_VT' ? 0.82 : 0.45));
+            const busukScore = clamp((fusTemp * 34 + fusRH * 34 + (rain / 250) * 18 + borerSynergy) * fusFluctuation * fusStageMult * vMult.busuk);
+
+            return [
+                {
+                    id: 'bulai',
+                    category: 'Penyakit',
+                    nameID: 'Bulai Jagung (Downy Mildew)',
+                    nameEN: 'Corn Downy Mildew',
+                    shortID: 'Bulai Jagung',
+                    shortEN: 'Downy Mildew',
+                    latin: 'Peronosclerospora maydis',
+                    organID: 'Daun Muda & Titik Tumbuh',
+                    organEN: 'Young Leaves & Growing Point',
+                    score: bulaiScore,
+                    thresholdID: 'RH > 80%, Suhu malam 24–28°C, embun pagi tebal',
+                    thresholdEN: 'RH > 80%, Night temp 24–28°C, heavy morning dew',
+                    vulnerableID: 'VE – V8 (Fase Bibit–Vegetatif Awal)',
+                    vulnerableEN: 'VE – V8 (Seedling–Early Vegetative)',
+                    triggerID: rh >= 80
+                        ? `Kelembaban relatif tinggi (${rh}%) disertai embun malam tebal memicu sporulasi konidia Peronosclerospora maydis pada pertanaman ${vDisplayName}.`
+                        : `Kelembaban relatif rendah (${rh}%) menghambat pembentukan konidia pada permukaan daun pagi hari.`,
+                    triggerEN: rh >= 80
+                        ? `High relative humidity (${rh}%) with heavy night dew triggers Peronosclerospora maydis conidial sporulation on ${vDisplayName}.`
+                        : `Low relative humidity (${rh}%) suppresses morning conidial production on leaf surfaces.`,
+                    mitigationID: `Pengamatan gejala klorosis sistemik daun pada ${vDisplayName}, perlakuan benih fungisida (dimetomorf/metalaksil), & aplikasi foliar saat kelembaban tinggi.`,
+                    mitigationEN: `Scout systemic leaf chlorosis on ${vDisplayName}, apply fungicide seed treatment (dimethomorph/metalaxyl), & foliar sprays under high humidity.`
+                },
+                {
+                    id: 'faw',
+                    category: 'Hama',
+                    nameID: 'Ulat Grayak Jagung (FAW)',
+                    nameEN: 'Fall Armyworm (FAW)',
+                    shortID: 'Ulat Grayak (FAW)',
+                    shortEN: 'Fall Armyworm',
+                    latin: 'Spodoptera frugiperda',
+                    organID: 'Pucuk Corong Daun (Whorl) & Tongkol Muda',
+                    organEN: 'Leaf Whorl & Young Ear Tips',
+                    score: fawScore,
+                    thresholdID: 'Suhu 27–33°C, RH 70–85%, curah hujan sedang (<130 mm/mgg)',
+                    thresholdEN: 'Temp 27–33°C, RH 70–85%, moderate rainfall (<130 mm/wk)',
+                    vulnerableID: 'VE – VT (Bibit hingga Vegetatif Lanjut)',
+                    vulnerableEN: 'VE – VT (Seedling to Late Vegetative)',
+                    triggerID: (temp >= 27 && rain <= 140)
+                        ? `Suhu hangat (${temp.toFixed(1)}°C) dan curah hujan moderat (${rain} mm/mgg) mempercepat penetasan kelompok telur (2–3 hari) dan aktivitas makan larva di pucuk corong daun.`
+                        : `Curah hujan ekstrem atau suhu di luar rentang optimum menurunkan kelangsungan hidup larva instar 1–2 di dalam pucuk.`,
+                    triggerEN: (temp >= 27 && rain <= 140)
+                        ? `Warm temperature (${temp.toFixed(1)}°C) and moderate rainfall (${rain} mm/wk) accelerate egg hatch (2–3 days) and larval feeding inside the whorl.`
+                        : `Extreme rainfall or sub-optimal temperatures reduce early instar larval survival inside the whorl.`,
+                    mitigationID: 'Monitoring pucuk corong daun tiap 2–3 hari (ambang >5% tanaman terserang), aplikasi biopestisida Bt / emamektin benzoat / klorantraniliprol tepat ke titik tumbuh.',
+                    mitigationEN: 'Scout leaf whorls every 2–3 days (>5% infested plants threshold), apply Bt / emamectin benzoate / chlorantraniliprole directly into the whorl.'
+                },
+                {
+                    id: 'penggerek',
+                    category: 'Hama',
+                    nameID: 'Penggerek Batang Jagung',
+                    nameEN: 'Asian Corn Borer',
+                    shortID: 'Penggerek Batang',
+                    shortEN: 'Stem Borer',
+                    latin: 'Ostrinia furnacalis',
+                    organID: 'Ruas Batang, Bunga Jantan (Tassel), & Pangkal Tongkol',
+                    organEN: 'Stalk Internodes, Tassel, & Ear Base',
+                    score: borerScore,
+                    thresholdID: 'Suhu 26–32°C, RH 75–88%, angin tenang–sedang (<25 km/jam) — Rendah pada seri NK Sakti',
+                    thresholdEN: 'Temp 26–32°C, RH 75–88%, calm–moderate wind (<25 km/h) — Low on NK Sakti series',
+                    vulnerableID: 'V6 – R3 (Khusus Varietas Non-Sakti / SMI 923)',
+                    vulnerableEN: 'V6 – R3 (Primarily Non-Sakti Hybrids / SMI 923)',
+                    triggerID: (variety === 'sumo_sakti' || variety === 'perkasa_sakti')
+                        ? `Varietas ${vProfile.name} memiliki sifat ketahanan genetik terhadap hama Penggerek Batang Jagung (Ostrinia furnacalis), sehingga risiko kerusakan ruas batang tetap rendah/terkendali meskipun iklim mendukung.`
+                        : (wind <= 25 && temp >= 26)
+                            ? `Kecepatan angin lokal terkendali (${wind} km/jam) dengan suhu ${temp.toFixed(1)}°C dan RH ${rh}% optimal bagi penerbangan ngengat malam dan peletakan telur pada ${vDisplayName}.`
+                            : `Embusan angin kencang (${wind} km/jam) menghambat penerbangan ngengat Ostrinia furnacalis untuk meletakkan telur pada tajuk.`,
+                    triggerEN: (variety === 'sumo_sakti' || variety === 'perkasa_sakti')
+                        ? `${vProfile.name} possesses genetic resistance against Asian Corn Borer (Ostrinia furnacalis), keeping stalk damage risk low/controlled even under favorable weather.`
+                        : (wind <= 25 && temp >= 26)
+                            ? `Manageable local wind (${wind} km/h) with ${temp.toFixed(1)}°C and ${rh}% RH favors nocturnal moth flight and oviposition on ${vDisplayName}.`
+                            : `Strong wind (${wind} km/h) suppresses Ostrinia furnacalis moth flight and oviposition across the canopy.`,
+                    mitigationID: (variety === 'sumo_sakti' || variety === 'perkasa_sakti')
+                        ? `Ketahanan bawaan ${vProfile.name} secara efektif menekan larva penggerek batang; cukup lakukan pengamatan rutin & jaga refugia alami di sekitar lahan.`
+                        : 'Pelepasan parasitoid telur Trichogramma sp., detasseling sebagian bunga jantan, dan aplikasi insektisida sistemik/granul pada fase V6–VT sebelum larva masuk ke dalam ruas batang.',
+                    mitigationEN: (variety === 'sumo_sakti' || variety === 'perkasa_sakti')
+                        ? `Built-in trait resistance in ${vProfile.name} effectively suppresses stem borer larvae; maintain routine scouting & natural refuge around the field.`
+                        : 'Release Trichogramma sp. egg parasitoids, partial detasseling, and apply systemic/granular insecticides at V6–VT before larvae bore into stalk internodes.'
+                },
+                {
+                    id: 'atherigona',
+                    category: 'Hama',
+                    nameID: 'Lalat Bibit Jagung (Atherigona)',
+                    nameEN: 'Corn Shoot Fly (Atherigona)',
+                    shortID: 'Lalat Bibit',
+                    shortEN: 'Shoot Fly',
+                    latin: 'Atherigona sp.',
+                    organID: 'Pucuk Bibit & Jaringan Muda Generatif / Rambut & Klobot Tongkol',
+                    organEN: 'Seedling Shoot & Tender Reproductive Tissues / Silk & Husk',
+                    score: atherigonaScore,
+                    thresholdID: 'Suhu 27–33°C, RH 75–88%, hujan peralihan Maret–April / Nov–Des (VE–V5 & Generatif)',
+                    thresholdEN: 'Temp 27–33°C, RH 75–88%, Mar–Apr / Nov–Dec transition rains (VE–V5 & Reproductive)',
+                    vulnerableID: 'VE – V5 & R1 – R6 (Termasuk Anomali Tanam Maret)',
+                    vulnerableEN: 'VE – V5 & R1 – R6 (Including March Planting Anomaly)',
+                    triggerID: (stage === 'VE_V5')
+                        ? `Fase bibit awal (VE–V5) dengan suhu ${temp.toFixed(1)}°C dan RH ${rh}% sangat menarik imago betina Atherigona meletakkan telur pada koleoptil & pucuk daun.`
+                        : (stage === 'R1_R3' || stage === 'R4_R6')
+                            ? `Sesuai anomali tanam Maret di SLC Probolinggo, kelembaban tinggi (${rh}%) dan suhu ${temp.toFixed(1)}°C memicu gelombang populasi Atherigona menyerang jaringan lunak tongkol muda, rambut, dan tunas anakan pada fase generatif.`
+                            : `Pada fase vegetatif lanjut (V6–VT), populasi bertahan moderat dan berpotensi melonjak kembali saat memasuki pembungaan (R1) bila RH > 78%.`,
+                    triggerEN: (stage === 'VE_V5')
+                        ? `Early seedling stage (VE–V5) at ${temp.toFixed(1)}°C and ${rh}% RH strongly attracts Atherigona females to oviposit on coleoptiles and young shoots.`
+                        : (stage === 'R1_R3' || stage === 'R4_R6')
+                            ? `Consistent with the March planting anomaly at SLC Probolinggo, high humidity (${rh}%) and ${temp.toFixed(1)}°C trigger secondary Atherigona waves attacking tender young ears, silks, and axillary shoots during reproductive stages.`
+                            : `During late vegetative stage (V6–VT), pressure remains moderate and can surge again upon entering flowering (R1) if RH > 78%.`,
+                    mitigationID: 'Aplikasi insektisida berbahan aktif profenofos sejak fase vegetatif awal (VE–V5) & monitoring lanjutan saat memasuki fase generatif (R1–R4), terutama pada jadwal tanam Maret.',
+                    mitigationEN: 'Apply profenofos insecticide from early vegetative stage (VE–V5) & continue scouting into reproductive stages (R1–R4), especially for March plantings.'
+                },
+                {
+                    id: 'karat',
+                    category: 'Penyakit',
+                    nameID: 'Karat Daun Jagung (Southern Rust)',
+                    nameEN: 'Southern Corn Rust',
+                    shortID: 'Karat Daun',
+                    shortEN: 'Southern Rust',
+                    latin: 'Puccinia polysora',
+                    organID: 'Permukaan Atas Helai Daun',
+                    organEN: 'Upper Leaf Blade Surface',
+                    score: karatScore,
+                    thresholdID: 'Suhu 27–32°C, RH malam > 78%, angin lokal 15–35 km/jam',
+                    thresholdEN: 'Temp 27–32°C, Night RH > 78%, local wind 15–35 km/h',
+                    vulnerableID: 'VT – R3 (Tasseling–Pengisian Awal)',
+                    vulnerableEN: 'VT – R3 (Tasseling–Early Grain Fill)',
+                    triggerID: (temp >= 27 && rh >= 75)
+                        ? `Suhu pesisir hangat (${temp.toFixed(1)}°C), RH ${rh}%, dan embusan angin ${wind} km/jam mempercepat sebaran urediniospora ke tajuk atas ${vDisplayName}.`
+                        : `Suhu atau kelembaban malam berada di luar rentang optimum perkecambahan spora Puccinia polysora.`,
+                    triggerEN: (temp >= 27 && rh >= 75)
+                        ? `Warm coastal temperature (${temp.toFixed(1)}°C), RH ${rh}%, and ${wind} km/h wind accelerate urediniospore dispersal across the upper canopy of ${vDisplayName}.`
+                        : `Temperature or night humidity is outside the optimal germination window for Puccinia polysora spores.`,
+                    mitigationID: `Pemupukan K berimbang pada ${vDisplayName}, sanitasi gulma inang, dan aplikasi fungisida strobilurin/triazol saat pustul muncul di daun bawah.`,
+                    mitigationEN: `Apply balanced K fertilization on ${vDisplayName}, sanitize host weeds, and spray strobilurin/triazole fungicides when pustules appear on lower leaves.`
+                },
+                {
+                    id: 'hawar',
+                    category: 'Penyakit',
+                    nameID: 'Hawar Daun Jagung (NCLB)',
+                    nameEN: 'Northern Corn Leaf Blight',
+                    shortID: 'Hawar Daun',
+                    shortEN: 'Leaf Blight (NCLB)',
+                    latin: 'Exserohilum turcicum',
+                    organID: 'Helai Daun Tengah & Atas',
+                    organEN: 'Middle & Upper Leaf Blades',
+                    score: hawarScore,
+                    thresholdID: 'RH > 85%, Suhu 20–27°C, curah hujan > 120 mm/mgg',
+                    thresholdEN: 'RH > 85%, Temp 20–27°C, rainfall > 120 mm/week',
+                    vulnerableID: 'V6 – R3 (Vegetatif Lanjut–Pengisian Biji)',
+                    vulnerableEN: 'V6 – R3 (Late Vegetative–Grain Fill)',
+                    triggerID: (rh >= 82 && rain >= 90)
+                        ? `Kelembaban udara ${rh}% dan percikan hujan ${rain} mm/minggu memperpanjang kebasahan daun untuk perluasan lesio elips abu-abu.`
+                        : `Suhu pesisir hangat (${temp.toFixed(1)}°C) dan radiasi tinggi mempercepat pengeringan permukaan daun.`,
+                    triggerEN: (rh >= 82 && rain >= 90)
+                        ? `Relative humidity of ${rh}% and ${rain} mm/week rain splash prolong leaf wetness for gray-green elliptical lesion expansion.`
+                        : `Warm coastal temperature (${temp.toFixed(1)}°C) and high solar radiation dry leaf surfaces rapidly.`,
+                    mitigationID: 'Atur jarak tanam optimal agar sirkulasi udara kanopi lancar, sanitasi sisa serasah daun, dan aplikasi fungisida protektan/sistemik bila melewati ambang.',
+                    mitigationEN: 'Optimize plant spacing for canopy airflow, sanitize crop residue, and apply protectant/systemic fungicides if threshold is exceeded.'
+                },
+                {
+                    id: 'busuk',
+                    category: 'Penyakit',
+                    nameID: 'Busuk Batang & Tongkol (Fusarium / Diplodia)',
+                    nameEN: 'Stalk & Ear Rot (Fusarium / Diplodia)',
+                    shortID: 'Busuk Batang/Tongkol',
+                    shortEN: 'Stalk & Ear Rot',
+                    latin: 'Fusarium verticillioides / Stenocarpella maydis',
+                    organID: 'Ruas Pangkal Batang & Biji Tongkol',
+                    organEN: 'Lower Stalk Internodes & Ear Kernels',
+                    score: busukScore,
+                    thresholdID: 'Panas kering siang (>31°C) diikuti hujan/RH > 80% fase R1–R5 & luka penggerek',
+                    thresholdEN: 'Hot dry days (>31°C) followed by rain/RH > 80% at R1–R5 & borer injury',
+                    vulnerableID: 'R1 – R5 (Pembungaan–Pengisian Biji)',
+                    vulnerableEN: 'R1 – R5 (Flowering–Kernel Dent)',
+                    triggerID: (stage === 'R1_R3' || stage === 'R4_R6')
+                        ? `Kombinasi suhu ${temp.toFixed(1)}°C, RH ${rh}%, serta potensi luka masuk penggerek batang meningkatkan kerentanan empulur pangkal batang & tongkol.`
+                        : `Pada fase vegetatif jaringan batang masih aktif; risiko meningkat tajam saat memasuki fase pembungaan hingga pengisian biji (R1–R5).`,
+                    triggerEN: (stage === 'R1_R3' || stage === 'R4_R6')
+                        ? `Combination of ${temp.toFixed(1)}°C, ${rh}% RH, and stem borer entry wounds elevates pith and ear-tip infection susceptibility.`
+                        : `During vegetative stages stalk pith remains active; risk rises sharply upon entering flowering and grain fill (R1–R5).`,
+                    mitigationID: `Pemupukan Kalium (KCl) cukup untuk memperkuat dinding sel batang ${vDisplayName}, kendalikan penggerek batang & FAW, perbaiki drainase, serta panen tepat waktu pada fase R6.`,
+                    mitigationEN: `Ensure adequate Potassium (KCl) fertilization to strengthen ${vDisplayName} stalk cell walls, control stem borer & FAW, improve drainage, and harvest promptly at R6.`
+                }
+            ];
+        }
+
+        function getRiskBadgeInfo(score) {
+            if (score >= 75) {
+                return {
+                    labelID: 'KRITIS / TINGGI', labelEN: 'CRITICAL / HIGH',
+                    shortID: 'KRITIS', shortEN: 'CRITICAL',
+                    badgeClass: 'badge-critical', fillClass: 'fill-critical', textClass: 'text-critical',
+                    hex: '#e05a6a'
+                };
+            }
+            if (score >= 50) {
+                return {
+                    labelID: 'WASPADA / SEDANG', labelEN: 'ALERT / MODERATE',
+                    shortID: 'WASPADA', shortEN: 'ALERT',
+                    badgeClass: 'badge-alert', fillClass: 'fill-alert', textClass: 'text-alert',
+                    hex: '#d97706'
+                };
+            }
+            return {
+                labelID: 'RENDAH / TERKENDALI', labelEN: 'LOW / CONTROLLED',
+                shortID: 'RENDAH', shortEN: 'LOW',
+                badgeClass: 'badge-low', fillClass: 'fill-low', textClass: 'text-low',
+                hex: '#5aa828'
+            };
+        }
+
+        // =====================================================================
+        // 5. MESIN GRAFIK HTML5 CANVAS MANDIRI 100% OFFLINE (TANPA CDN)
+        // =====================================================================
+        function prepareCanvas(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return null;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const w = Math.max(260, Math.floor(rect.width));
+            const h = Math.max(240, Math.floor(rect.height));
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            return { ctx, w, h };
+        }
+
+        // Diagram 1: Diagram Jaring Laba-Laba (Radar Chart)
+        function drawRadarChart(items) {
+            const env = prepareCanvas('diseaseRadarChart');
+            if (!env) return;
+            const { ctx, w, h } = env;
+
+            const cx = w / 2;
+            const cy = h / 2 - 12;
+            // Perkecil radius radar sedikit agar tersedia ruang margin yang luas bagi seluruh label 7 sumbu
+            const maxR = Math.min(w * 0.24, h * 0.28);
+            const n = items.length;
+            const startAngle = -Math.PI / 2;
+
+            // Grid Jaring Laba-Laba (25%, 50%, 75%, 100%)
+            [0.25, 0.5, 0.75, 1.0].forEach(level => {
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                    const ang = startAngle + (i * 2 * Math.PI) / n;
+                    const x = cx + Math.cos(ang) * maxR * level;
+                    const y = cy + Math.sin(ang) * maxR * level;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.strokeStyle = '#dfe8f1';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+
+            // Helper membungkus teks panjang menjadi maksimal 2 baris & menjaga agar tidak keluar tepi canvas
+            function drawWrappedRadarLabel(text, x, y, align, baseline) {
+                ctx.font = '700 10px system-ui, sans-serif';
+                ctx.fillStyle = '#17324d';
+                ctx.textAlign = align;
+                ctx.textBaseline = baseline;
+
+                const words = text.split(' ');
+                const lines = [];
+                if (words.length >= 2 && text.length > 11) {
+                    const mid = Math.ceil(words.length / 2);
+                    lines.push(words.slice(0, mid).join(' '));
+                    lines.push(words.slice(mid).join(' '));
+                } else {
+                    lines.push(text);
+                }
+
+                const lineHeight = 12;
+                const totalH = lines.length * lineHeight;
+                let startY = y;
+                if (baseline === 'middle') startY = y - (totalH - lineHeight) / 2;
+                else if (baseline === 'bottom') startY = y - (totalH - lineHeight);
+
+                const pad = 8;
+                lines.forEach((line, idx) => {
+                    const mW = ctx.measureText(line).width;
+                    let drawX = x;
+                    if (align === 'left' && drawX + mW > w - pad) drawX = w - pad - mW;
+                    else if (align === 'right' && drawX - mW < pad) drawX = pad + mW;
+                    else if (align === 'center') {
+                        if (drawX - mW / 2 < pad) drawX = pad + mW / 2;
+                        if (drawX + mW / 2 > w - pad) drawX = w - pad - mW / 2;
+                    }
+                    ctx.fillText(line, drawX, startY + idx * lineHeight);
+                });
+            }
+
+            // Sumbu Radial & Label OPT
+            for (let i = 0; i < n; i++) {
+                const ang = startAngle + (i * 2 * Math.PI) / n;
+                const xEnd = cx + Math.cos(ang) * maxR;
+                const yEnd = cy + Math.sin(ang) * maxR;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(xEnd, yEnd);
+                ctx.strokeStyle = '#c5d6e6';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                const labelDist = maxR + 12;
+                const lx = cx + Math.cos(ang) * labelDist;
+                const ly = cy + Math.sin(ang) * labelDist;
+                const labelText = state.lang === 'id' ? items[i].shortID : items[i].shortEN;
+
+                const cosA = Math.cos(ang);
+                const sinA = Math.sin(ang);
+                const align = cosA > 0.15 ? 'left' : (cosA < -0.15 ? 'right' : 'center');
+                const baseline = sinA > 0.35 ? 'top' : (sinA < -0.35 ? 'bottom' : 'middle');
+
+                drawWrappedRadarLabel(labelText, lx, ly, align, baseline);
+            }
+
+            // Poligon Ambang Waspada 60% (Garis Putus-Putus Kuning)
+            ctx.beginPath();
+            for (let i = 0; i < n; i++) {
+                const ang = startAngle + (i * 2 * Math.PI) / n;
+                const r60 = maxR * 0.6;
+                const x = cx + Math.cos(ang) * r60;
+                const y = cy + Math.sin(ang) * r60;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Poligon Skor Risiko Aktif
+            ctx.beginPath();
+            const pts = [];
+            for (let i = 0; i < n; i++) {
+                const ang = startAngle + (i * 2 * Math.PI) / n;
+                const rVal = maxR * (items[i].score / 100);
+                const x = cx + Math.cos(ang) * rVal;
+                const y = cy + Math.sin(ang) * rVal;
+                pts.push({ x, y, color: getRiskBadgeInfo(items[i].score).hex });
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(127, 202, 63, 0.26)';
+            ctx.fill();
+            ctx.strokeStyle = '#5aa828';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            // Titik Simpul Berwarna Sesuai Tingkat Risiko
+            pts.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+            });
+
+            // Legenda Bawah
+            const legY = h - 10;
+            ctx.font = '600 10px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#5aa828';
+            ctx.fillRect(14, legY - 4, 10, 8);
+            ctx.fillStyle = '#334e68';
+            ctx.fillText(state.lang === 'id' ? 'Skor Risiko Aktif (%)' : 'Active Risk (%)', 28, legY);
+
+            ctx.strokeStyle = '#d97706';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(w / 2 + 6, legY);
+            ctx.lineTo(w / 2 + 20, legY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#334e68';
+            ctx.fillText(state.lang === 'id' ? 'Ambang 60%' : '60% Alert', w / 2 + 25, legY);
+        }
+
+        // Diagram 2: Grafik Batang Horizontal
+        function drawBarChart(items) {
+            const env = prepareCanvas('diseaseBarChart');
+            if (!env) return;
+            const { ctx, w, h } = env;
+
+            const padLeft = 112;
+            const padRight = 38;
+            const padTop = 14;
+            const padBottom = 26;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            // Grid vertikal 0, 25, 50, 75, 100
+            ctx.font = '10px ui-monospace, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            [0, 25, 50, 75, 100].forEach(tick => {
+                const x = padLeft + (tick / 100) * plotW;
+                ctx.beginPath();
+                ctx.moveTo(x, padTop);
+                ctx.lineTo(x, padTop + plotH);
+                ctx.strokeStyle = '#dfe8f1';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.fillStyle = '#62788d';
+                ctx.fillText(tick, x, padTop + plotH + 6);
+            });
+
+            const rowH = plotH / items.length;
+            const barH = Math.min(22, rowH * 0.56);
+
+            items.forEach((item, idx) => {
+                const cy = padTop + rowH * idx + rowH / 2;
+                const barW = (item.score / 100) * plotW;
+                const color = getRiskBadgeInfo(item.score).hex;
+                const label = state.lang === 'id' ? item.shortID : item.shortEN;
+
+                // Label Y
+                ctx.font = '600 11px system-ui, sans-serif';
+                ctx.fillStyle = '#17324d';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, padLeft - 10, cy);
+
+                // Batang
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.roundRect(padLeft, cy - barH / 2, Math.max(4, barW), barH, 6);
+                ctx.fill();
+
+                // Nilai Skor
+                ctx.font = '700 11px ui-monospace, monospace';
+                ctx.fillStyle = color;
+                ctx.textAlign = 'left';
+                ctx.fillText(`${item.score}%`, padLeft + barW + 6, cy);
+            });
+        }
+
+        // Diagram 3: Grafik Tren Korelasi 12 Bulan SLC Probolinggo
+        function drawSeasonalChart() {
+            const env = prepareCanvas('seasonalCorrelationChart');
+            if (!env) return;
+            const { ctx, w, h } = env;
+
+            const { months, rainMonthly, rhMonthly, bulaiTrend, atherigonaTrend, fawTrend, borerTrend, karatTrend, hawarTrend, busukTrend } = seasonalData12Months;
+            const padLeft = 42;
+            const padRight = 42;
+            const padTop = 16;
+            const padBottom = 58;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+            const n = months.length;
+
+            // Grid Horizontal (0 - 100%)
+            ctx.font = '10px ui-monospace, monospace';
+            [0, 25, 50, 75, 100].forEach(pct => {
+                const y = padTop + plotH - (pct / 100) * plotH;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(padLeft + plotW, y);
+                ctx.strokeStyle = '#dfe8f1';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.fillStyle = '#62788d';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${pct}%`, padLeft - 6, y);
+
+                const rainTick = Math.round((pct / 100) * 250);
+                ctx.textAlign = 'left';
+                ctx.fillText(`${rainTick}`, padLeft + plotW + 6, y);
+            });
+
+            const stepX = plotW / n;
+
+            // Batang Curah Hujan (Sumbu Kanan 0 - 250 mm)
+            rainMonthly.forEach((rain, i) => {
+                const xCenter = padLeft + stepX * i + stepX / 2;
+                const barW = Math.min(22, stepX * 0.48);
+                const barH = (rain / 250) * plotH;
+                ctx.fillStyle = 'rgba(59, 130, 214, 0.28)';
+                ctx.fillRect(xCenter - barW / 2, padTop + plotH - barH, barW, barH);
+
+                // Label Bulan
+                ctx.font = '600 10.5px system-ui, sans-serif';
+                ctx.fillStyle = '#62788d';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText(months[i], xCenter, padTop + plotH + 6);
+            });
+
+            // Helper menggambar garis seri
+            function plotLine(dataArr, color, dashed = false) {
+                ctx.beginPath();
+                if (dashed) ctx.setLineDash([4, 4]);
+                dataArr.forEach((val, i) => {
+                    const x = padLeft + stepX * i + stepX / 2;
+                    const y = padTop + plotH - (val / 100) * plotH;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                dataArr.forEach((val, i) => {
+                    const x = padLeft + stepX * i + stepX / 2;
+                    const y = padTop + plotH - (val / 100) * plotH;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                });
+            }
+
+            plotLine(rhMonthly, '#0097a7', true);
+            if (state.trendFilter === 'ALL' || state.trendFilter === 'Penyakit') {
+                plotLine(bulaiTrend, '#e05a6a', false);
+                plotLine(karatTrend, '#d97706', false);
+                plotLine(hawarTrend, '#8b5cf6', false);
+                plotLine(busukTrend, '#5aa828', false);
+            }
+            if (state.trendFilter === 'ALL' || state.trendFilter === 'Hama') {
+                plotLine(atherigonaTrend, '#e05a6a', true);
+                plotLine(fawTrend, '#ea580c', false);
+                plotLine(borerTrend, '#b58900', true);
+            }
+
+            // Legenda Bawah Rapi
+            const legends = [
+                { label: 'Hujan (mm)', color: '#3b82d6', type: 'ALL' },
+                { label: 'RH (%)', color: '#0097a7', type: 'ALL' },
+                { label: 'Bulai', color: '#e05a6a', type: 'Penyakit' },
+                { label: 'Karat Daun', color: '#d97706', type: 'Penyakit' },
+                { label: 'Hawar Daun', color: '#8b5cf6', type: 'Penyakit' },
+                { label: 'Busuk Batang', color: '#5aa828', type: 'Penyakit' },
+                { label: 'Lalat Bibit', color: '#e05a6a', type: 'Hama' },
+                { label: 'FAW (Ulat Grayak)', color: '#ea580c', type: 'Hama' },
+                { label: 'Penggerek Batang', color: '#b58900', type: 'Hama' }
+            ].filter(l => state.trendFilter === 'ALL' || l.type === 'ALL' || l.type === state.trendFilter);
+
+            ctx.font = '600 10px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            let curX = padLeft;
+            let curY = h - 24;
+            legends.forEach(item => {
+                const textW = ctx.measureText(item.label).width + 20;
+                if (curX + textW > w - 16) {
+                    curX = padLeft;
+                    curY += 14;
+                }
+                ctx.fillStyle = item.color;
+                ctx.fillRect(curX, curY - 4, 9, 8);
+                ctx.fillStyle = '#334e68';
+                ctx.fillText(item.label, curX + 13, curY);
+                curX += textW;
+            });
+        }
+
+        // =====================================================================
+        // 6. PEMBARUAN KARTU KPI, KARTU OPT, & MATRIKS AMBANG BATAS
+        // =====================================================================
+        function updateDashboard() {
+            const items = evaluateCornRisks();
+            const sorted = [...items].sort((a, b) => b.score - a.score);
+            const topItem = sorted[0];
+
+            // Indeks risiko gabungan (65% OPT tertinggi + 35% rata-rata 7 target)
+            const avgScore = items.reduce((acc, item) => acc + item.score, 0) / items.length;
+            const combinedScore = Math.round(topItem.score * 0.65 + avgScore * 0.35);
+            const combinedBadge = getRiskBadgeInfo(combinedScore);
+
+            // Kartu 1: Indeks Risiko Gabungan
+            document.getElementById('kpiCombinedScore').textContent = `${combinedScore}%`;
+            const statusBadge = document.getElementById('kpiStatusBadge');
+            statusBadge.textContent = state.lang === 'id' ? combinedBadge.labelID : combinedBadge.labelEN;
+            statusBadge.className = `status-badge ${combinedBadge.badgeClass}`;
+
+            const combinedBar = document.getElementById('kpiCombinedBar');
+            combinedBar.style.width = `${combinedScore}%`;
+            combinedBar.className = `progress-fill ${combinedBadge.fillClass}`;
+
+            const vProfile = varietyProfiles[state.variety] || varietyProfiles.sumo_sakti;
+            const vNote = state.lang === 'id' ? vProfile.noteID : vProfile.noteEN;
+            const vBadgeLabel = state.variety === 'all_varieties'
+                ? (state.lang === 'id' ? vProfile.shortNameID : vProfile.shortNameEN)
+                : vProfile.name;
+            const matrixBadge = document.getElementById('matrixVarietyBadge');
+            if (matrixBadge) {
+                matrixBadge.textContent = state.lang === 'id'
+                    ? `Varietas: ${vBadgeLabel}`
+                    : `Variety: ${vBadgeLabel}`;
+            }
+
+            const adviceEl = document.getElementById('kpiCombinedAdvice');
+            if (combinedScore >= 75) {
+                adviceEl.textContent = state.lang === 'id'
+                    ? `Bahaya epidemi OPT pada ${vBadgeLabel}! Segera lakukan inspeksi lapangan. ${vNote}`
+                    : `Epidemic danger for ${vBadgeLabel}! Immediately inspect your field. ${vNote}`;
+            } else if (combinedScore >= 50) {
+                adviceEl.textContent = state.lang === 'id'
+                    ? `Tekanan mikroklimat sedang–tinggi pada ${vBadgeLabel}. ${vNote}`
+                    : `Moderate–high microclimate pressure on ${vBadgeLabel}. ${vNote}`;
+            } else {
+                adviceEl.textContent = state.lang === 'id'
+                    ? `Risiko epidemi OPT relatif rendah pada ${vBadgeLabel}. ${vNote}`
+                    : `Epidemic risk is relatively low on ${vBadgeLabel}. ${vNote}`;
+            }
+
+            // Kartu 2: Ancaman Dominan
+            const topBadge = getRiskBadgeInfo(topItem.score);
+            document.getElementById('kpiDominantName').textContent = state.lang === 'id' ? topItem.nameID : topItem.nameEN;
+            const metaEl = document.getElementById('kpiDominantMeta');
+            metaEl.textContent = state.lang === 'id'
+                ? `Skor: ${topItem.score}% • Organ: ${topItem.organID}`
+                : `Score: ${topItem.score}% • Organ: ${topItem.organEN}`;
+            metaEl.className = topBadge.textClass;
+            document.getElementById('kpiDominantTrigger').textContent = state.lang === 'id' ? topItem.triggerID : topItem.triggerEN;
+
+            // Indikator Mikroklimat Turunan
+            const dewPoint = +(state.temp - ((100 - state.rh) / 5)).toFixed(1);
+            const lwdHours = Math.max(1.0, Math.min(16.0, +((state.rh - 52) * 0.24 + (state.rain / 42)).toFixed(1)));
+            document.getElementById('derivedDewPoint').textContent = `${dewPoint} °C`;
+            document.getElementById('derivedLeafWetness').textContent = state.lang === 'id'
+                ? `~${lwdHours} jam/hari`
+                : `~${lwdHours} hrs/day`;
+
+            // Render 7 Kartu OPT Jagung SLC Probolinggo (dengan filter Semua / Penyakit / Hama)
+            const cardsGrid = document.getElementById('diseaseCardsGrid');
+            const filteredCards = state.cardFilter === 'ALL'
+                ? sorted
+                : sorted.filter(d => d.category === state.cardFilter);
+
+            cardsGrid.innerHTML = filteredCards.map(d => {
+                const badge = getRiskBadgeInfo(d.score);
+                const dName = state.lang === 'id' ? d.nameID : d.nameEN;
+                const dVuln = state.lang === 'id' ? d.vulnerableID : d.vulnerableEN;
+                const dTrig = state.lang === 'id' ? d.triggerID : d.triggerEN;
+                const dMit = state.lang === 'id' ? d.mitigationID : d.mitigationEN;
+                const shortStatus = state.lang === 'id' ? badge.shortID : badge.shortEN;
+                const catBadge = d.category === 'Hama'
+                    ? (state.lang === 'id' ? 'HAMA UTAMA' : 'MAJOR PEST')
+                    : (state.lang === 'id' ? 'PENYAKIT' : 'DISEASE');
+                const catCls = d.category === 'Hama' ? 'cat-pest' : 'cat-disease';
+
+                return `
+                    <article class="opt-card">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+                                <div>
+                                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; margin-bottom:0.3rem;">
+                                        <span class="cat-tag ${catCls}">${catBadge}</span>
+                                        <span style="font-size:0.7rem; font-weight:600; color:#2f7d32;">${dVuln}</span>
+                                    </div>
+                                    <h3 style="font-size:0.98rem; font-weight:800; color:#002f63;">${dName}</h3>
+                                    <p style="font-size:0.74rem; font-style:italic; color:#62788d;">${d.latin}</p>
+                                </div>
+                                <div style="text-align:right; flex-shrink:0;">
+                                    <span class="status-badge ${badge.badgeClass}" style="padding:0.15rem 0.5rem; font-size:0.62rem;">${shortStatus}</span>
+                                    <div class="font-mono ${badge.textClass}" style="font-size:1.25rem; font-weight:800; margin-top:0.25rem;">${d.score}%</div>
+                                </div>
+                            </div>
+
+                            <div class="progress-track" style="height:0.45rem; margin-top:0.7rem;">
+                                <div class="progress-fill ${badge.fillClass}" style="width: ${d.score}%"></div>
+                            </div>
+
+                            <p style="margin-top:0.8rem; font-size:0.78rem; color:#334e68; line-height:1.5;">
+                                <strong style="color:#17324d;">${state.lang === 'id' ? 'Pemicu Iklim:' : 'Climate Trigger:'}</strong> ${dTrig}
+                            </p>
+                        </div>
+
+                        <div class="info-box-dark" style="color:#3f7d18;">
+                            <strong style="color:#2f7d32;">${state.lang === 'id' ? 'Mitigasi SLC Probolinggo:' : 'SLC Probolinggo Mitigation:'}</strong> ${dMit}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // Render Matriks Ambang Batas Iklim & Protokol Mitigasi
+            const matrixBody = document.getElementById('thresholdMatrixBody');
+            matrixBody.innerHTML = items.map(d => {
+                const badge = getRiskBadgeInfo(d.score);
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-weight:800; color:#002f63;">${state.lang === 'id' ? d.nameID : d.nameEN}</div>
+                            <div style="font-size:0.72rem; font-style:italic; color:#62788d;">${d.latin}</div>
+                            <span class="font-mono ${badge.textClass}" style="display:inline-block; margin-top:0.25rem; font-size:0.72rem; font-weight:700;">
+                                ${state.lang === 'id' ? 'Risiko Saat Ini:' : 'Current Risk:'} ${d.score}%
+                            </span>
+                        </td>
+                        <td class="font-mono" style="font-size:0.72rem; color:#0060a8;">
+                            ${state.lang === 'id' ? d.thresholdID : d.thresholdEN}
+                        </td>
+                        <td style="font-weight:700; color:#b45309;">
+                            ${state.lang === 'id' ? d.vulnerableID : d.vulnerableEN}
+                        </td>
+                        <td style="color:#334e68; line-height:1.5; max-width:26rem;">
+                            ${state.lang === 'id' ? d.mitigationID : d.mitigationEN}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Gambar ulang ketiga grafik Canvas mandiri
+            drawRadarChart(items);
+            drawBarChart(items);
+            drawSeasonalChart();
+        }
+
+        // =====================================================================
+        // 7. SINKRONISASI SLIDER, BAHASA & EVENT LISTENER
+        // =====================================================================
+        function syncInputsToState() {
+            document.getElementById('varietySelect').value = state.variety;
+            document.getElementById('stageSelect').value = state.stage;
+            document.getElementById('seasonSelect').value = state.season;
+
+            document.getElementById('tempSlider').value = state.temp;
+            document.getElementById('rhSlider').value = state.rh;
+            document.getElementById('rainSlider').value = state.rain;
+            document.getElementById('windSlider').value = state.wind;
+
+            document.getElementById('tempVal').textContent = `${state.temp.toFixed(1)} °C`;
+            document.getElementById('rhVal').textContent = `${state.rh} %`;
+            document.getElementById('rainVal').textContent = `${state.rain} mm/mgg`;
+            document.getElementById('windVal').textContent = `${state.wind} km/jam`;
+        }
+
+        function setCustomSeason() {
+            state.season = 'kustom';
+            document.getElementById('seasonSelect').value = 'kustom';
+        }
+
+        function applyLanguage(lang) {
+            state.lang = lang;
+            const idBtn = document.getElementById('langIdBtn');
+            const enBtn = document.getElementById('langEnBtn');
+
+            idBtn.className = lang === 'id' ? 'lang-btn active' : 'lang-btn inactive';
+            enBtn.className = lang === 'en' ? 'lang-btn active' : 'lang-btn inactive';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang][key]) {
+                    el.textContent = i18n[lang][key];
+                }
+            });
+
+            updateDashboard();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('langIdBtn').addEventListener('click', () => applyLanguage('id'));
+            document.getElementById('langEnBtn').addEventListener('click', () => applyLanguage('en'));
+
+            document.getElementById('varietySelect').addEventListener('change', e => {
+                state.variety = e.target.value;
+                updateDashboard();
+            });
+
+            document.getElementById('stageSelect').addEventListener('change', e => {
+                state.stage = e.target.value;
+                updateDashboard();
+            });
+
+            document.getElementById('seasonSelect').addEventListener('change', e => {
+                const val = e.target.value;
+                state.season = val;
+                if (seasonPresets[val]) {
+                    Object.assign(state, seasonPresets[val]);
+                    syncInputsToState();
+                }
+                updateDashboard();
+            });
+
+            document.getElementById('resetPresetBtn').addEventListener('click', () => {
+                state.variety = 'sumo_sakti';
+                state.stage = 'V6_VT';
+                state.season = 'pancaroba';
+                Object.assign(state, seasonPresets.pancaroba);
+                syncInputsToState();
+                updateDashboard();
+            });
+
+            document.getElementById('tempSlider').addEventListener('input', e => {
+                state.temp = parseFloat(e.target.value);
+                document.getElementById('tempVal').textContent = `${state.temp.toFixed(1)} °C`;
+                setCustomSeason();
+                updateDashboard();
+            });
+
+            document.getElementById('rhSlider').addEventListener('input', e => {
+                state.rh = parseInt(e.target.value, 10);
+                document.getElementById('rhVal').textContent = `${state.rh} %`;
+                setCustomSeason();
+                updateDashboard();
+            });
+
+            document.getElementById('rainSlider').addEventListener('input', e => {
+                state.rain = parseInt(e.target.value, 10);
+                document.getElementById('rainVal').textContent = `${state.rain} mm/mgg`;
+                setCustomSeason();
+                updateDashboard();
+            });
+
+            document.getElementById('windSlider').addEventListener('input', e => {
+                state.wind = parseInt(e.target.value, 10);
+                document.getElementById('windVal').textContent = `${state.wind} km/jam`;
+                setCustomSeason();
+                updateDashboard();
+            });
+
+            // Filter Kategori Kartu 7 OPT (Semua / Penyakit / Hama)
+            document.querySelectorAll('.card-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.cardFilter = btn.dataset.cardFilter;
+                    document.querySelectorAll('.card-filter-btn').forEach(b => {
+                        b.className = b === btn ? 'card-filter-btn lang-btn active' : 'card-filter-btn lang-btn inactive';
+                    });
+                    updateDashboard();
+                });
+            });
+
+            // Filter Mode Grafik Tren 12 Bulan (Semua / Penyakit / Hama)
+            document.querySelectorAll('.trend-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.trendFilter = btn.dataset.trendFilter;
+                    document.querySelectorAll('.trend-filter-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'trend-filter-btn lang-btn active'
+                            : 'trend-filter-btn lang-btn inactive';
+                        b.style.fontSize = '0.68rem';
+                        b.style.padding = '0.25rem 0.6rem';
+                    });
+                    drawSeasonalChart();
+                });
+            });
+
+            syncInputsToState();
+            updateDashboard();
+        });
+
+        window.addEventListener('resize', () => {
+            updateDashboard();
+        });
+    </script>
+</body>
+</html>
