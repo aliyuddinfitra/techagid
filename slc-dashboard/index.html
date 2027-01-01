@@ -53,7 +53,6 @@ img{display:block} a{color:inherit;text-decoration:none}
 .filter-group{display:flex;flex-direction:column;gap:5px;min-width:170px;flex:1}
 .filter-group label{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5f7388}
 .filter-group select{padding:10px 12px;border:1px solid #cfdae6;border-radius:10px;font-size:.88rem;font-family:inherit;color:var(--ink);background:#f9fbfd;outline:none}
-.filter-meta{margin-left:auto;font-size:.8rem;color:var(--muted);padding-bottom:10px}
 
 .tab-panel{display:none}
 .tab-panel.active{display:block;animation:fadeIn .25s ease}
@@ -253,8 +252,7 @@ tbody tr:hover{background:#f7fbff}
   .container{width:min(1480px,calc(100% - 26px))}
   .kpi-grid,.kpi-grid-4{grid-template-columns:1fr 1fr}
   .kpi .value{font-size:1.5rem}
-  .filter-meta{margin-left:0;width:100%}
-}
+  }
 
 .auth-user-badge{display:none;align-items:center;gap:8px;font-size:.72rem;color:#334155;background:#f8fafc;border:1px solid #dbe3ef;border-radius:8px;padding:5px 9px}
 .auth-user-badge button{border:none;background:#fee2e2;color:#991b1b;font-weight:700;font-size:.7rem;padding:4px 8px;border-radius:6px;cursor:pointer;font-family:inherit}
@@ -341,7 +339,7 @@ tbody tr:hover{background:#f7fbff}
           <label for="slcFilter">SLC</label>
           <select id="slcFilter"><option value="ALL">Semua SLC</option></select>
         </div>
-        <div class="filter-meta" id="filterMeta"></div>
+        
       </div>
     </div>
 
@@ -421,7 +419,17 @@ tbody tr:hover{background:#f7fbff}
 
       <!-- 2. GALLERY -->
       <section class="tab-panel" id="panel-gallery">
-<div class="sg" id="sgView"></div>
+        <div id="sgMonthlyView"></div>
+        <div class="panel" style="background:linear-gradient(120deg,#eef7e8,#eef5fb);border:1px solid #dcebd0">
+          <div class="panel-head" style="margin-bottom:6px">
+            <div>
+              <h2 class="panel-title">Profil Syngenta Learning Center</h2>
+              <p class="panel-sub">Ringkasan profil &amp; indikator SLC sesuai filter Region dan SLC di atas.</p>
+            </div>
+            <span class="pill" id="galleryCount">12 SLC</span>
+          </div>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
       </section>
 
       <!-- 3. PLANT -->
@@ -716,7 +724,6 @@ tbody tr:hover{background:#f7fbff}
 
       <!-- 8. EDIT TRACKER -->
       <section class="tab-panel" id="panel-edit">
-<div class="sg" id="sgEdit"></div>
 
         <div class="panel" style="border-color:#cbe6b5">
           <div class="panel-head">
@@ -751,12 +758,6 @@ tbody tr:hover{background:#f7fbff}
             <button class="btn btn-danger-soft" id="btnResetAll">Reset Semua Data</button>
           </div>
 
-          <div class="note-box">
-            <b>Penyimpanan Supabase (online &amp; real-time):</b> Klik <b>Simpan Perubahan</b> untuk mengirim perubahan ke tabel <code>slc_tracker</code> di Supabase project Calendar TechAg.
-            Semua orang yang membuka dashboard ini akan otomatis melihat data terbaru (Realtime + sinkron berkala). Browser juga menyimpan cadangan lokal.
-            Setelah tersimpan, muncul <b>link langsung ke semua tab</b> di bawah banner hijau. File Excel <code>Data Tracker SLC.xlsm</code> tidak ditimpa.
-            <div style="margin-top:6px"><a href="javascript:void(0)" onclick="showSlcSetupGuide()" style="color:#004896;font-weight:700;text-decoration:underline">Belum setup tabel Supabase? Klik di sini untuk melihat SQL &amp; langkahnya</a></div>
-          </div>
 
           <div class="jump-box">
             <div class="j-title">Link langsung ke tab (SLC yang sedang dipilih di editor):</div>
@@ -1004,11 +1005,7 @@ function renderGallery(rows){
     const banner = G_BANNERS[i % G_BANNERS.length];
     return `<div class="g-card">
       <div class="g-banner" style="background:${banner}">
-        <span class="g-region">${esc(x.region||'-')}</span>
-        <div>
-          <div class="g-name">SLC ${esc(x.name)}</div>
-          <div class="g-loc">${esc(x.city||'')} &bull; ${esc(x.province||'')}</div>
-        </div>
+        ${(typeof window.picHeaderHtml === 'function') ? window.picHeaderHtml(x) : '<div><span class="g-region">' + esc(x.region||'-') + '</span><div><div class="g-name">SLC ' + esc(x.name) + '</div><div class="g-loc">' + esc(x.city||'') + '</div></div></div>'}
       </div>
       <div class="g-body">
         <div class="g-meta">
@@ -1029,6 +1026,8 @@ function renderGallery(rows){
       </div>
     </div>`;
   }).join('') || '<div class="panel empty">Tidak ada SLC sesuai filter.</div>';
+  if(typeof window.picAfterGalleryRender === 'function') window.picAfterGalleryRender();
+  if(typeof sgRenderGalleryTab === 'function') sgRenderGalleryTab(rows);
 }
 
 function jumpToSLC(name, tab){
@@ -1305,7 +1304,8 @@ const EDIT_SECTIONS = [
   {key:'events_list', label:'Event'},
   {key:'brands_list', label:'Brand Architecture'},
   {key:'tools_list', label:'Tools'},
-  {key:'inventory_list', label:'Inventory'}
+  {key:'inventory_list', label:'Inventory'},
+  {key:'slc_gallery', label:'SLC Gallery'}
 ];
 
 const PROFILE_GROUPS = [
@@ -1451,7 +1451,7 @@ function updateStorageBadge(savedMsg, isErr){
     el.textContent = 'Ada perubahan belum disimpan (lokal)';
     el.style.background = '#fff7e0'; el.style.color = '#9a6200';
   } else if(!storageOk){
-    el.textContent = 'localStorage tidak tersedia — gunakan Export JSON';
+    el.textContent = 'Penyimpanan browser tidak tersedia — gunakan Export JSON';
     el.style.background = '#fdeeee'; el.style.color = '#b83232';
   } else {
     el.textContent = 'Mode lokal (browser) — belum sinkron Supabase';
@@ -1571,6 +1571,11 @@ function applyCurrentEditor(opts){
   const o = Object.assign({persist:false, showBanner:false, refreshEditor:false}, opts||{});
   const s = getEditSlc();
   if(!s) return;
+  if(editSection === 'slc_gallery'){
+    if(typeof sgCollectEditor === 'function') sgCollectEditor();
+    if(o.persist && typeof sgSaveEditorMonth === 'function') sgSaveEditorMonth({fromMainButton:true});
+    return;
+  }
 
   if(editSection === 'profile'){
     document.querySelectorAll('#editContent input[data-pfield]').forEach(inp=>{
@@ -1593,6 +1598,10 @@ function applyCurrentEditor(opts){
 
   recalcAllScores();
   if(o.persist){
+    if(editSection === 'profile' && window.picHasDirtyDraft && window.picHasDirtyDraft(s.name) && typeof window.picSaveProfileWithPhoto === 'function'){
+      window.picSaveProfileWithPhoto(s);
+      return;
+    }
     editDirtySlcs.delete(s.name);
     savingSlcs.add(s.name);
     saveSeq++;
@@ -1623,7 +1632,7 @@ function renderEditSubPills(){
   const wrap = document.getElementById('editSubPills');
   wrap.innerHTML = EDIT_SECTIONS.map(sec=>{
     let cnt = '';
-    if(s && sec.key!=='profile'){
+    if(s && sec.key!=='profile' && sec.key!=='slc_gallery'){
       const arr = s[sec.key] || [];
       cnt = `<span class="cnt">${arr.length}</span>`;
     }
@@ -1650,7 +1659,13 @@ function renderEditContent(){
   const content = document.getElementById('editContent');
   if(!s){ content.innerHTML = '<div class="empty">Tidak ada data SLC.</div>'; return; }
 
-  if(editSection === 'profile'){
+  if(editSection === 'slc_gallery'){
+    rowCtrl.style.display = 'none';
+    titleEl.textContent = 'SLC Gallery Bulanan — SLC ' + s.name;
+    subEl.innerHTML = 'Update kondisi bulanan <b>9 blok</b>: Saung, Photobooth, Taman, <b>3 Lahan/Plot dengan judul bebas</b>, dan <b>GDD</b> (Good, Difficult, Different). Foto &amp; catatan disimpan online ke Supabase.';
+    content.innerHTML = '<div id="sgEditHost"></div>';
+    if(typeof sgMountEditor === 'function') sgMountEditor(document.getElementById('sgEditHost'), s.name);
+  } else if(editSection === 'profile'){
     rowCtrl.style.display = 'none';
     titleEl.textContent = 'Profil & Skor — SLC ' + s.name;
     subEl.textContent = 'Ubah data utama SLC. Overall Score & Activity Score dihitung otomatis mengikuti data visitor, event, dan skor lainnya.';
@@ -1665,11 +1680,7 @@ function renderEditContent(){
           </div>`;
         }).join('')}
       </div>
-    `).join('') + `
-      <div class="note-box">
-        <b>Tips:</b> Untuk mengubah jumlah visitor, jumlah event, luas panen, atau % kelengkapan berdasarkan rincian item, gunakan sub-tab <b>Event</b>, <b>Plant / Plot</b>, <b>Brand Architecture</b>, atau <b>Tools</b>.
-        Atau klik tombol di bawah untuk mengisi otomatis form ini dari tabel detail saat ini.
-      </div>
+    `).join('') + ((typeof window.picEditorBoxHtml === 'function') ? window.picEditorBoxHtml(s) : '') + `
       <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-soft btn-sm" onclick="fillProfileFromDetails()">Isi Form dari Tabel Detail</button>
         <button class="btn btn-green btn-sm" onclick="saveFromProfile()">Simpan Profil &amp; Lihat Link Tab</button>
@@ -1684,7 +1695,7 @@ function renderEditContent(){
       : (editSection==='tools_list'
         ? ' Acquired <b>0</b> masuk daftar Belum Terakuisisi; Acquired <b>1</b> masuk Terakuisisi.'
         : '');
-    subEl.innerHTML = 'Klik langsung pada sel untuk mengedit (ada saran otomatis/datalist pada kolom Status & Purpose).' + statusHint + ' Setelah selesai klik <b>"Simpan Perubahan"</b>.';
+    subEl.innerHTML = 'Klik sel untuk mengedit.' + statusHint;
     const cols = EDIT_COLS[editSection];
     const list = s[editSection] || [];
     content.innerHTML = `<div class="table-wrap" style="max-height:600px">
@@ -1718,7 +1729,7 @@ function renderEditTab(){
 
 function addEditRow(){
   const s = getEditSlc();
-  if(!s || editSection==='profile') return;
+  if(!s || editSection==='profile' || editSection==='slc_gallery') return;
   s[editSection] = readDomTableRows();
   const blank = JSON.parse(JSON.stringify(BLANK_ROW[editSection]));
   s[editSection].unshift(blank);
@@ -1742,7 +1753,7 @@ function addEditRow(){
 
 function deleteEditRow(idx){
   const s = getEditSlc();
-  if(!s || editSection==='profile') return;
+  if(!s || editSection==='profile' || editSection==='slc_gallery') return;
   s[editSection] = readDomTableRows();
   s[editSection].splice(idx, 1);
   lastAddedRowIdx = -1;
@@ -1821,6 +1832,7 @@ function highlightAndScrollToSlc(name, tab){
 function jumpFromEdit(tab){
   applyCurrentEditor({persist:false, showBanner:false, refreshEditor:false});
   const nm = editSlcName;
+  if(tab==='gallery' && typeof sgSyncJumpMonth==='function') sgSyncJumpMonth();
   clearTabLocalFilters(tab);
   const row = SLC_DATA.find(x=>x.name===nm);
   if(row){ regionFilter.value = row.region; populateSlcOptions(); }
@@ -2169,9 +2181,7 @@ function refreshAfterCloudChange(){
     editSlcName = SLC_DATA[0].name;
   }
   const skipEditor = (activeTab === 'edit' && editDirtySlcs.has(editSlcName));
-  if(skipEditor){
-    document.getElementById('filterMeta').textContent = 'Menampilkan ' + getFiltered().length + ' SLC';
-  } else {
+  if(!skipEditor){
     renderActive();
   }
   updateStorageBadge();
@@ -2397,7 +2407,7 @@ function slcAuthLock(){
   SLC_CLOUD_READY = false;
   const badge = document.getElementById('auth-user-badge'); if(badge) badge.style.display = 'none';
   try { localStorage.removeItem('techag_auth'); } catch(e) {}
-  location.replace('../index.html#login');
+  location.replace('../index.html?next=slc-dashboard%2Findex.html#login');
 }
 
 function slcAuthUnlock(session){
@@ -2425,7 +2435,7 @@ async function signOutSlcDashboard(){
 }
 
 function goToLandingLogin(){
-  location.replace('../index.html#login');
+  location.replace('../index.html?next=slc-dashboard%2Findex.html#login');
 }
 
 async function initSlcAuth(){
@@ -2454,7 +2464,6 @@ async function initSlcAuth(){
 /* ---------- TAB SWITCHING & EVENTS ---------- */
 function renderActive(){
   const rows=getFiltered();
-  document.getElementById('filterMeta').textContent = 'Menampilkan ' + rows.length + ' SLC (' + rows.map(x=>x.name).join(', ') + ')';
   if(activeTab==='overview') renderOverview(rows);
   else if(activeTab==='gallery') renderGallery(rows);
   else if(activeTab==='plant') renderPlant(rows);
@@ -2541,112 +2550,1742 @@ updateStorageBadge();
 initSlcAuth();
 </script>
 <style>
-.sg{margin:18px 0}.sg h3{margin:0 0 8px}.sg input,.sg textarea,.sg select{font:inherit;padding:8px;border:1px solid #cbd5e1;border-radius:8px;width:100%;box-sizing:border-box}
-.sg-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.sg-bar>*{width:auto!important}
-.sg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.sg-card{background:#fff;border:1px solid #dbe7f0;border-radius:12px;padding:12px;display:grid;gap:8px;align-content:start}
-.sg-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}.sg-card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-#sgView h3{text-align:center;font-size:1.5rem}
-.sg-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:#43963f;padding:8px;border-radius:14px}
-.sg-info div{background:#fff;border-radius:10px;padding:6px;text-align:center;color:#0060a8}.sg-info b,.sg-info span{display:block}
-.sg-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.9fr);gap:10px}
-.sg-board .sg-card{border:7px solid #808080;background:#e8e8e8;grid-row:1/4;padding:8px}
-.sg-board .sg-card:nth-child(3n+1){grid-column:1}.sg-board .sg-card:nth-child(3n+2){grid-column:2}.sg-board .sg-card:nth-child(3n){grid-column:3}
-.sg-board .sg-card:nth-child(n+4){grid-row:4/7}
-.sg-board .sg-card:nth-child(n+7){grid-column:4;text-align:center}
-.sg-board .sg-card:nth-child(7){grid-row:1/3}.sg-board .sg-card:nth-child(8){grid-row:3/5}.sg-board .sg-card:nth-child(9){grid-row:5/7}
-.sg-photo{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}.sg-photo img{height:100%}
-.sg-cap{text-align:center}.sg-plot{background:#aaa;color:#fff;border-radius:4px;padding:8px}
-@media(max-width:820px){.sg-board{grid-template-columns:1fr}.sg-board .sg-card.sg-card{grid-column:auto;grid-row:auto}}
-#sgEdit{background:#fff;border:1px solid #dbe7f0;border-radius:16px;padding:20px}
-#sgEdit h3{color:#163a5c}#sgEdit .sg-bar select{min-width:260px}#sgEdit .sg-bar>*{height:42px}
-#sgEdit .sg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-#sgEdit h4{grid-column:1/-1;margin:10px 0 0;color:#3f7d18;border-bottom:2px solid #e3efda;padding-bottom:4px}
-#sgEdit .sg-card{display:flex;flex-direction:column;background:#f8fbfe}
-#sgEdit .sg-card>b,#sgEdit .sg-card>input{height:38px;line-height:20px;flex:none}#sgEdit .sg-card>b{line-height:38px}
-.sg-drop{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed #b8cbdd;border-radius:10px;background:#fff;overflow:hidden;cursor:pointer}
-.sg-drop:hover,.sg-drop:focus-within{border-color:#5da826}
-.sg-drop img{position:absolute;inset:0;width:100%;height:100%}.sg-drop img[hidden]{display:none}
-.sg-drop span{z-index:1;background:#004896;color:#fff;font-weight:700;font-size:.82rem;padding:7px 14px;border-radius:999px}
-.sg-drop img:not([hidden])+span{align-self:end;margin-bottom:8px}
-.sg-drop input{position:absolute;opacity:0;width:1px!important;height:1px}
-#sgEdit textarea{flex:1;min-height:84px;resize:vertical}
-#sgEdit .sg-save{width:100%;justify-content:center;text-align:center}
-#sgEdit small{text-align:center;color:#6f8295;min-height:1.3em}
-@media(max-width:820px){#sgEdit{padding:12px}#sgEdit .sg-grid{grid-template-columns:1fr}#sgEdit .sg-bar select{min-width:0}}
+/* ---------- SLC GALLERY BULANAN (board & editor) ---------- */
+.sgm-panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px;min-width:0}
+.sgm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sgm-title{font-size:1.15rem;font-weight:800;color:var(--ink);margin:0 0 4px}
+.sgm-sub{font-size:.82rem;color:var(--muted);margin:0}
+.sgm-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.sgm-controls select,.sgm-controls input[type="month"]{font:inherit;font-size:.84rem;font-weight:600;color:var(--ink);padding:8px 10px;border:1px solid #cbd8e5;border-radius:10px;background:#fff;max-width:100%;box-sizing:border-box;height:38px}
+.sgm-controls select{min-width:0}
+.sgm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;height:38px;border-radius:10px;border:1px solid #d6e2ee;background:#f4f8fc;color:#28507a;font-family:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:.15s;box-sizing:border-box;white-space:nowrap}
+.sgm-btn:hover{background:#e7f1fb;border-color:#b7d2ee}
+.sgm-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.sgm-btn.primary:hover{background:var(--blue-mid)}
+.sgm-btn.green{background:linear-gradient(135deg,#4f9822,#6ab834);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(79,152,34,.2)}
+.sgm-btn.green:hover{filter:brightness(1.04)}
+.sgm-btn.sm{height:32px;padding:6px 10px;font-size:.75rem;border-radius:8px}
+.sgm-btn:disabled{opacity:.55;cursor:not-allowed}
+.sgm-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
+.sgm-chips-label{font-size:.76rem;color:var(--muted);font-weight:700;margin-right:4px}
+.sgm-chip{border:1px solid #d3e2f0;background:#f6faff;color:#2c587e;border-radius:999px;padding:5px 11px;font-size:.75rem;font-weight:700;font-family:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.sgm-chip:hover{background:#e7f2fd}
+.sgm-chip.active{background:#eaf6e3;border-color:#8fc86b;color:#2f6e12}
+.sgm-chip .n{font-size:.68rem;background:rgba(0,72,150,.1);padding:1px 6px;border-radius:999px}
+.sgm-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;background:linear-gradient(135deg,#43963f,#5aa828);padding:10px;border-radius:14px;margin-bottom:16px}
+.sgm-info div{background:#fff;border-radius:10px;padding:8px 6px;text-align:center;color:#004896;min-width:0}
+.sgm-info b,.sgm-info span{display:block;overflow-wrap:anywhere}
+.sgm-info b{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:#5b7388;margin-bottom:2px}
+.sgm-info span{font-size:.86rem;font-weight:800}
+.sgm-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,280px);gap:16px;align-items:stretch}
+.sgm-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-width:0}
+.sgm-card{background:#fff;border:1px solid #dbe7f0;border-radius:14px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:9px}
+.sgm-photo-box{aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#eef4fa,#e3edf7);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#9ab0c4;position:relative}
+.sgm-photo-box img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.sgm-photo-box img.sgm-img-err{display:none}
+.sgm-photo-box svg{width:44px;height:44px;opacity:.7}
+.sgm-card-cap{display:flex;flex-direction:column;gap:4px}
+.sgm-cap-title{font-size:.92rem;font-weight:800;color:#163a5c;text-align:center;overflow-wrap:anywhere}
+.sgm-cap-note{font-size:.8rem;color:#4b6278;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.45}
+.sgm-plot-tag{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#3f7d18;background:#eef8e7;padding:2px 7px;border-radius:999px;margin:0 auto}
+.sgm-gdd-col{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.sgm-gdd{border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;gap:6px;border:1px solid;min-width:0}
+.sgm-gdd.good{background:#f3fbee;border-color:#cdebb8}
+.sgm-gdd.difficult{background:#fff8ec;border-color:#f5d9a8}
+.sgm-gdd.different{background:#eef6ff;border-color:#bfdcf8}
+.sgm-gdd-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.9rem}
+.sgm-gdd.good .sgm-gdd-head{color:#2f7d1e}
+.sgm-gdd.difficult .sgm-gdd-head{color:#b45309}
+.sgm-gdd.different .sgm-gdd-head{color:#004896}
+.sgm-gdd-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.sgm-gdd.good .sgm-gdd-dot{background:#4f9822}
+.sgm-gdd.difficult .sgm-gdd-dot{background:#f59e0b}
+.sgm-gdd.different .sgm-gdd-dot{background:#0a6cd6}
+.sgm-gdd-body{font-size:.82rem;color:#263f56;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:0}
+.sgm-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:.76rem;color:var(--muted)}
+.sgm-empty{border:2px dashed #cfe0ef;border-radius:14px;background:#f8fcff;padding:26px 18px;text-align:center;color:#476683}
+.sgm-empty h4{margin:0 0 6px;color:#1d4368;font-size:1rem}
+.sgm-empty p{margin:0 0 14px;font-size:.84rem}
+.sgm-empty-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* Editor khusus di Edit Tracker */
+.sgm-ed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-width:0}
+.sgm-sec-head{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:800;color:#2f6e12;border-bottom:2px solid #e3efda;padding:12px 0 6px;margin:0}
+.sgm-sec-head .num{width:22px;height:22px;border-radius:50%;background:#43963f;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem}
+.sgm-card-edit{background:#f8fbfe;border:1px solid #d8e5f0;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sgm-card-edit.gdd-good{background:#f6fcf2;border-color:#cdebb8}
+.sgm-card-edit.gdd-diff{background:#fffbf3;border-color:#f5d9a8}
+.sgm-card-edit.gdd-diffr{background:#f2f8ff;border-color:#bfdcf8}
+.sgm-lbl{font-size:.78rem;font-weight:800;color:#284c6e;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sgm-card-edit input[type="text"],.sgm-card-edit textarea{font:inherit;font-size:.82rem;padding:8px 10px;border:1px solid #cbd8e5;border-radius:9px;width:100%;box-sizing:border-box;background:#fff;color:var(--ink)}
+.sgm-card-edit input[type="text"]:focus,.sgm-card-edit textarea:focus{outline:none;border-color:#4f9822;box-shadow:0 0 0 3px rgba(79,152,34,.12)}
+.sgm-card-edit textarea{resize:vertical;min-height:70px;line-height:1.45}
+.sgm-drop{display:block;position:relative;aspect-ratio:4/3;border:2px dashed #b9cde0;border-radius:10px;background:#fff;overflow:hidden;cursor:pointer}
+.sgm-drop:hover{border-color:#5da826}
+.sgm-drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sgm-drop-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#7d95ab;font-size:.78rem;font-weight:700}
+.sgm-drop-empty svg{width:32px;height:32px}
+.sgm-drop-badge{position:absolute;left:8px;bottom:8px;z-index:2;background:rgba(0,72,150,.88);color:#fff;font-size:.68rem;font-weight:700;padding:4px 9px;border-radius:999px;pointer-events:none}
+.sgm-drop input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.sgm-photo-actions{display:flex;justify-content:flex-end;min-height:22px}
+.sgm-mini{border:none;background:transparent;color:#b83232;font-size:.72rem;font-weight:700;cursor:pointer;padding:2px 4px;font-family:inherit}
+.sgm-mini:hover{text-decoration:underline}
+.sgm-savebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#f4f9ef;border:1px solid #d5ebc2;border-radius:14px;padding:14px 16px;margin-top:16px}
+.sgm-save-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sgm-status{font-size:.8rem;color:#3c5a40;font-weight:600;overflow-wrap:anywhere}
+.sgm-status.err{color:#b83232}
+.sgm-notice{border-radius:12px;padding:11px 14px;font-size:.82rem;margin-bottom:12px;line-height:1.5;border:1px solid}
+.sgm-notice.ok{background:#effaf0;border-color:#a7e0a1;color:#206317}
+.sgm-notice.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.sgm-notice.err{background:#fef2f2;border-color:#fca5a5;color:#b91c1c}
+.sgm-notice .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sgm-dirty{font-size:.75rem;font-weight:700;color:#b45309}
+
+/* Lightbox foto gallery */
+.sgm-lb{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px}
+.sgm-lb[hidden]{display:none}
+.sgm-lb-backdrop{position:absolute;inset:0;background:rgba(6,22,40,.85)}
+.sgm-lb-box{position:relative;z-index:1;max-width:94vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sgm-lb-box img{max-width:94vw;max-height:82vh;object-fit:contain;border-radius:10px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.sgm-lb-cap{color:#fff;font-size:.88rem;font-weight:700;text-align:center}
+.sgm-lb-close{position:absolute;top:-14px;right:-10px;width:36px;height:36px;border-radius:50%;border:none;background:#fff;color:#17324d;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+
+@media(max-width:1180px){
+  .sgm-layout{grid-template-columns:1fr}
+  .sgm-gdd-col{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}
+  .sgm-ed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px){
+  .sgm-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sgm-ed-grid{grid-template-columns:1fr}
+  .sgm-panel{padding:14px}
+}
+@media(max-width:640px){
+  .sgm-gdd-col{grid-template-columns:1fr}
+  .sgm-top{flex-direction:column}
+  .sgm-controls{width:100%}
+  .sgm-controls select{flex:1;min-width:140px}
+}
+@media(max-width:480px){
+  .sgm-photo-grid{grid-template-columns:1fr}
+  .sgm-savebar{flex-direction:column;align-items:stretch}
+  .sgm-save-left{flex-direction:column;align-items:stretch}
+  .sgm-savebar .sgm-btn{width:100%}
+}
 </style>
 <script>
-(function(){
-const names=['Kondisi Saung','Kondisi Photobooth','Taman','Plot 1','Plot 2','Plot 3','Good','Difficult','Different'];
-const el=(t,p={})=>Object.assign(document.createElement(t),p), bucket=()=>sb.storage.from('slc-gallery');
-const now=new Date(), thisMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=el('canvas',{width:b.width*k,height:b.height*k});
-  c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
-function card(slc,month,i,row,url,edit,label){
-  const d=el('div',{className:'sg-card'}),plot=i>2&&i<6;
-  d.oninput=()=>d.dataset.dirty=1;
-  const title=edit&&plot?el('input',{value:row.title||'',placeholder:names[i]+': nama plot'}):el('b',{textContent:(plot&&row.title)||names[i]});
-  const gdd=i>5,img=el('img',{alt:names[i],hidden:!url});if(url)img.src=url;
-  if(!edit){
-    const text=el('p',{textContent:row.note||(gdd?'Belum diisi':'')});
-    if(gdd)d.append(title,text);
-    else{const box=el('div',{className:'sg-photo'});box.append(url?img:el('small',{textContent:'Belum ada foto'}));
-      const cap=el('div',{className:plot?'sg-cap sg-plot':'sg-cap'});cap.append(title,text);d.append(box,cap)}
-    return d}
-  const file=gdd?{files:[]}:el('input',{type:'file',accept:'image/*'}),note=el('textarea',{rows:3,value:row.note||'',placeholder:'Catatan bulan ini'});
-  const btn=el('button',{type:'button',className:'btn btn-green',textContent:'Simpan ke SLC '+label}),info=el('small');
-  let path=row.photo_path||null;
-  file.onchange=()=>{if(file.files[0]){img.src=URL.createObjectURL(file.files[0]);img.hidden=false}};
-  btn.onclick=async()=>{btn.disabled=true;info.textContent='Menyimpan…';
-    try{const f=file.files[0],old=path;let next=path;
-      if(f){next=`${slc}/${month}/${i+1}-${Date.now()}.jpg`;const u=await bucket().upload(next,await shrink(f),{contentType:'image/jpeg'});if(u.error)throw u.error}
-      const s=(await sb.auth.getSession()).data.session;
-      const r=await sb.from('slc_gallery').upsert({slc_key:slc,month:month+'-01',block:i+1,title:plot?title.value.trim():names[i],note:note.value.trim(),photo_path:gdd?null:next,updated_by:s&&s.user.email,updated_at:new Date().toISOString()});
-      if(r.error)throw r.error;path=next;file.value='';info.textContent='Tersimpan';delete d.dataset.dirty;if(f&&old)await bucket().remove([old]);
-    }catch(e){info.textContent='Gagal: '+e.message}
-    btn.disabled=false};
-  btn.classList.add('sg-save');
-  if(gdd)d.append(title,note,btn,info);
-  else{const drop=el('label',{className:'sg-drop'});drop.append(img,el('span',{textContent:'Pilih foto'}),file);d.append(title,drop,note,btn,info)}return d;
+
+/* ============================================================
+   SLC GALLERY BULANAN — 9 blok, upload foto + GDD ke Supabase
+   Memakai tabel public.slc_gallery & bucket private slc-gallery.
+   Bisa diedit langsung dari sub-pill "SLC Gallery" di Edit Tracker.
+   ============================================================ */
+const SG_NAMES = ['Kondisi Saung','Kondisi Photobooth','Taman','Plot 1','Plot 2','Plot 3','Good','Difficult','Different'];
+const SG_MON_ID = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const SG_TABLE = 'slc_gallery';
+const SG_BUCKET = 'slc-gallery';
+const SG_SQL_EDITOR = 'https://supabase.com/dashboard/project/dbxprxubmacicwenjtzg/sql/new';
+const SG_SQL_TEXT = "-- ============================================================\n-- SETUP SLC GALLERY BULANAN (aman dijalankan berulang kali)\n-- Project Supabase yang sama dengan Calendar TechAg & SLC Tracker.\n-- Script ini HANYA mengatur:\n--   1) tabel public.slc_gallery\n--   2) bucket storage \"slc-gallery\" dan policy milik bucket ini saja\n-- TIDAK menyentuh public.events, public.techag_plans, public.slc_tracker,\n-- maupun policy storage.objects milik Calendar (bucket techag-docs).\n-- Data / foto yang sudah ada TIDAK dihapus.\n-- ============================================================\n\ncreate table if not exists public.slc_gallery (\n  slc_key text not null,\n  month date not null,\n  block smallint not null check (block between 1 and 9),\n  title text not null default '',\n  note text not null default '',\n  photo_path text,\n  updated_by text default (auth.jwt() ->> 'email'),\n  updated_at timestamptz not null default now(),\n  primary key (slc_key, month, block)\n);\n\nalter table public.slc_gallery enable row level security;\n\n-- Izin tabel hanya untuk user yang sudah login (authenticated)\nrevoke all on public.slc_gallery from anon;\ngrant select, insert, update, delete on public.slc_gallery to authenticated;\n\ndrop policy if exists \"gallery read\" on public.slc_gallery;\ndrop policy if exists \"gallery insert\" on public.slc_gallery;\ndrop policy if exists \"gallery update\" on public.slc_gallery;\ndrop policy if exists \"slc_gallery_select\" on public.slc_gallery;\ndrop policy if exists \"slc_gallery_insert\" on public.slc_gallery;\ndrop policy if exists \"slc_gallery_update\" on public.slc_gallery;\ndrop policy if exists \"slc_gallery_delete\" on public.slc_gallery;\n\ncreate policy \"slc_gallery_select\" on public.slc_gallery\n  for select to authenticated using (true);\ncreate policy \"slc_gallery_insert\" on public.slc_gallery\n  for insert to authenticated with check (true);\ncreate policy \"slc_gallery_update\" on public.slc_gallery\n  for update to authenticated using (true) with check (true);\ncreate policy \"slc_gallery_delete\" on public.slc_gallery\n  for delete to authenticated using (true);\n\n-- Bucket private \"slc-gallery\" (foto diakses lewat signed URL setelah login)\ninsert into storage.buckets (id, name, public)\nvalues ('slc-gallery', 'slc-gallery', false)\non conflict (id) do nothing;\n\ndrop policy if exists \"gallery photo read\" on storage.objects;\ndrop policy if exists \"gallery photo upload\" on storage.objects;\ndrop policy if exists \"gallery photo delete\" on storage.objects;\ndrop policy if exists \"slc_gallery_photo_select\" on storage.objects;\ndrop policy if exists \"slc_gallery_photo_insert\" on storage.objects;\ndrop policy if exists \"slc_gallery_photo_update\" on storage.objects;\ndrop policy if exists \"slc_gallery_photo_delete\" on storage.objects;\n\ncreate policy \"slc_gallery_photo_select\" on storage.objects\n  for select to authenticated using (bucket_id = 'slc-gallery');\ncreate policy \"slc_gallery_photo_insert\" on storage.objects\n  for insert to authenticated with check (bucket_id = 'slc-gallery');\ncreate policy \"slc_gallery_photo_update\" on storage.objects\n  for update to authenticated using (bucket_id = 'slc-gallery') with check (bucket_id = 'slc-gallery');\ncreate policy \"slc_gallery_photo_delete\" on storage.objects\n  for delete to authenticated using (bucket_id = 'slc-gallery');\n\nnotify pgrst, 'reload schema';\n";
+
+function sgThisMonth(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
 }
-function mount(id,edit){
-  const root=document.getElementById(id);
-  const month=el('input',{type:'month',value:thisMonth}),pick=el('select'),grid=el('div',{className:edit?'sg-grid':'sg-board'}),head=el('div',{className:'sg-info'}),stamp=el('small'),msg=el('p'),bar=el('div',{className:'sg-bar'});
-  if(edit)pick.add(new Option('-- Pilih SLC yang di-update --',''));
-  const fill=()=>{if(pick.options.length<(edit?2:1))SLC_DATA.forEach(x=>x.name&&pick.add(new Option('SLC '+x.name,x.name)))};
-  fill();bar.append(pick);
-  const unsaved=()=>edit&&grid.querySelector('[data-dirty]');let last=['',thisMonth];
-  bar.append(month);if(!edit)bar.append(stamp);
-  root.replaceChildren(el('h3',{textContent:edit?'Update kondisi SLC bulanan':'Syngenta Learning Center Gallery'}),bar,...(edit?[]:[head]),msg,grid);
-  let run=0;
-  async function load(){
-    fill();const n=++run,name=pick.value,m=month.value;grid.replaceChildren();
-    if(!name||!m){msg.textContent=name?'Pilih bulan.':'Pilih SLC dulu.';return}
-    if(!edit){const x=SLC_DATA.find(r=>r.name===name)||{};stamp.textContent='';
-      head.replaceChildren(...[['Region',x.region],['Province',x.province],['City',x.city],['Altitude (mASL)',x.altitude],['Area (m2)',x.area_m2],['PIC',x.pic]].map(([k,v])=>{const c=el('div');c.append(el('b',{textContent:k}),el('span',{textContent:v||'-'}));return c}))}
-    if(typeof sb==='undefined'||!sb){msg.textContent='Supabase belum termuat.';return}
-    msg.textContent='Memuat SLC '+name+'…';
-    const slc=name.toLowerCase(),{data,error}=await sb.from('slc_gallery').select('*').eq('slc_key',slc).eq('month',m+'-01');
-    if(n!==run)return;
-    if(error){msg.textContent='Gagal memuat data: '+error.message;}
-    const rows=[],urls=[];
-    await Promise.all((data||[]).map(async r=>{rows[r.block-1]=r;if(r.photo_path)urls[r.block-1]=(await bucket().createSignedUrl(r.photo_path,3600)).data?.signedUrl}));
-    if(n!==run)return;
-    if(!error)msg.textContent='SLC '+name;
-    const last=(data||[]).map(r=>r.updated_at).sort().pop();
-    if(!edit&&last)stamp.textContent='Latest update: '+new Date(last).toLocaleString('id-ID');
-    names.forEach((_,i)=>{if(edit&&i%3===0)grid.append(el('h4',{textContent:['Fasilitas','Kondisi lahan','GDD'][i/3]}));grid.append(card(slc,m,i,rows[i]||{},urls[i],edit,name))});
+function sgFmtMonth(ym){
+  const m = /^(\d{4})-(\d{2})$/.exec(String(ym||''));
+  if(!m) return String(ym||'-');
+  const mi = parseInt(m[2],10)-1;
+  return (SG_MON_ID[mi] || m[2]) + ' ' + m[1];
+}
+function sgShiftMonth(ym, delta){
+  const m = /^(\d{4})-(\d{2})$/.exec(String(ym||''));
+  if(!m) return sgThisMonth();
+  const d = new Date(parseInt(m[1],10), parseInt(m[2],10)-1 + delta, 1);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function sgSlcKey(name){ return String(name||'').trim().toLowerCase(); }
+function sgDraftKey(slcName, month){ return sgSlcKey(slcName) + '|' + month; }
+function sgBlankBlocks(){
+  return SG_NAMES.map((t,i)=>({title:t, note:'', photo_path:null, _signedUrl:'', _newFile:null, _previewUrl:null, _removePhoto:false}));
+}
+function sgNormalizeBlocks(rows){
+  const out = sgBlankBlocks();
+  (rows||[]).forEach(r=>{
+    const i = parseInt(r.block,10) - 1;
+    if(i < 0 || i > 8) return;
+    const plot = (i >= 3 && i < 6);
+    out[i].title = plot ? (String(r.title||'').trim() || SG_NAMES[i]) : SG_NAMES[i];
+    out[i].note = r.note || '';
+    out[i].photo_path = r.photo_path || null;
+    out[i]._signedUrl = '';
+  });
+  return out;
+}
+
+let sgEd = {
+  slcName:'', month:sgThisMonth(), blocks:sgBlankBlocks(),
+  loadErr:null, saveErr:null, saveMsg:'', saving:false, loading:false,
+  userTouched:false, dirty:false, reqSeq:0
+};
+const sgDrafts = {};
+let sgView = {
+  slcName:'', month:sgThisMonth(), rows:[], loadedKey:'', fetchingKey:'',
+  loading:false, err:null, lastUpdated:'', runSeq:0
+};
+let sgLastSlcFilterVal = null;
+const sgMonthSumCache = {}; // slcLower -> {at:ms, items:[{ym,count,last}]}
+const sgUrlCache = {};      // path -> {url, exp}
+const sgUrlPending = {};    // path -> Promise
+
+/* ---------- Auth & REST helpers (Bearer JWT eksplisit, aman dgn publishable key) ---------- */
+async function sgAuthHeaders(){
+  let token = '';
+  try{
+    if(sb && sb.auth){
+      const { data } = await sb.auth.getSession();
+      token = (data && data.session && data.session.access_token) || '';
+    }
+  }catch(e){}
+  if(!token && typeof AUTH_SESSION !== 'undefined' && AUTH_SESSION && AUTH_SESSION.access_token){
+    token = AUTH_SESSION.access_token;
   }
-  month.onchange=pick.onchange=()=>{
-    if(unsaved()&&!confirm('Ada isian yang belum disimpan. Tetap pindah?')){[pick.value,month.value]=last;return}
-    last=[pick.value,month.value];load()};
-  return ()=>{if(!unsaved())load()};
+  if(!token || !/^eyJ/.test(token)) return null;
+  return { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token };
 }
-const editLoad=mount('sgEdit',true),viewLoad=mount('sgView',false);
-document.querySelector('[data-tab="edit"]').addEventListener('click',()=>setTimeout(editLoad));
-document.querySelector('[data-tab="gallery"]').addEventListener('click',viewLoad);
-if(typeof sb!=='undefined'&&sb)sb.auth.onAuthStateChange(()=>setTimeout(()=>{editLoad();viewLoad()}));
+
+async function sgApiError(res, contextLabel){
+  let body = null, msg = '';
+  try{ body = await res.json(); }catch(e){}
+  if(body){
+    msg = body.message || body.error_description || body.error || JSON.stringify(body);
+  }
+  if(!msg) msg = contextLabel + ' HTTP ' + res.status;
+  const err = new Error(msg);
+  err.status = res.status;
+  err.code = body && body.code ? String(body.code) : '';
+  return err;
+}
+
+function sgEncPath(p){ return String(p).split('/').map(encodeURIComponent).join('/'); }
+
+async function sgFetchRows(slcLower, ym, headers){
+  const url = SUPABASE_URL + '/rest/v1/' + SG_TABLE +
+    '?slc_key=eq.' + encodeURIComponent(slcLower) +
+    '&month=eq.' + encodeURIComponent(ym + '-01') +
+    '&order=block.asc&select=*';
+  const h = Object.assign({}, headers, { 'Accept': 'application/json' });
+  const res = await fetch(url, { method:'GET', headers:h });
+  if(!res.ok) throw await sgApiError(res, 'Gagal membaca ' + SG_TABLE);
+  const j = await res.json();
+  return Array.isArray(j) ? j : [];
+}
+
+async function sgFetchAllMonthsRaw(slcLower, headers){
+  const url = SUPABASE_URL + '/rest/v1/' + SG_TABLE +
+    '?slc_key=eq.' + encodeURIComponent(slcLower) +
+    '&select=month,block,updated_at&order=month.desc&limit=5000';
+  const res = await fetch(url, { method:'GET', headers:Object.assign({}, headers, {'Accept':'application/json'}) });
+  if(!res.ok) throw await sgApiError(res, 'Gagal membaca daftar bulan');
+  const j = await res.json();
+  return Array.isArray(j) ? j : [];
+}
+
+function sgSummarizeMonths(raw){
+  const map = {};
+  (raw||[]).forEach(r=>{
+    const ym = String(r.month||'').slice(0,7);
+    if(!ym) return;
+    if(!map[ym]) map[ym] = {ym:ym, blocks:{}, count:0, last:''};
+    map[ym].blocks[r.block] = true;
+    if(String(r.updated_at||'') > map[ym].last) map[ym].last = String(r.updated_at||'');
+  });
+  const arr = Object.keys(map).map(k=>{
+    const o = map[k];
+    return {ym:o.ym, count:Object.keys(o.blocks).length, last:o.last};
+  });
+  arr.sort((a,b)=> b.ym.localeCompare(a.ym));
+  return arr;
+}
+
+async function sgLoadMonthSummary(slcLower, force){
+  const c = sgMonthSumCache[slcLower];
+  if(!force && c && (Date.now() - c.at < 60000)) return c.items;
+  const headers = await sgAuthHeaders();
+  if(!headers) return c ? c.items : [];
+  try{
+    const raw = await sgFetchAllMonthsRaw(slcLower, headers);
+    const items = sgSummarizeMonths(raw);
+    sgMonthSumCache[slcLower] = {at:Date.now(), items:items};
+    return items;
+  }catch(e){
+    return c ? c.items : [];
+  }
+}
+
+async function sgUpsertRows(rows, headers){
+  const url = SUPABASE_URL + '/rest/v1/' + SG_TABLE + '?on_conflict=slc_key,month,block';
+  const h = Object.assign({}, headers, {
+    'Content-Type':'application/json',
+    'Accept':'application/json',
+    'Prefer':'resolution=merge-duplicates,return=representation'
+  });
+  const res = await fetch(url, { method:'POST', headers:h, body:JSON.stringify(rows) });
+  if(!res.ok) throw await sgApiError(res, 'Gagal menyimpan ke tabel ' + SG_TABLE);
+  const j = await res.json();
+  return Array.isArray(j) ? j : rows;
+}
+
+async function sgStorageUpload(path, blob, contentType, headers){
+  const url = SUPABASE_URL + '/storage/v1/object/' + SG_BUCKET + '/' + sgEncPath(path);
+  const h = Object.assign({}, headers, {
+    'Content-Type': contentType || 'image/jpeg',
+    'x-upsert': 'false',
+    'cache-control': '3600'
+  });
+  const res = await fetch(url, { method:'POST', headers:h, body:blob });
+  if(!res.ok) throw await sgApiError(res, 'Gagal upload foto ke Storage');
+  return path;
+}
+
+async function sgStorageRemove(path, headers){
+  if(!path) return;
+  try{
+    const url = SUPABASE_URL + '/storage/v1/object/' + SG_BUCKET + '/' + sgEncPath(path);
+    await fetch(url, { method:'DELETE', headers:Object.assign({}, headers) });
+  }catch(e){}
+}
+
+async function sgSignUrl(path){
+  if(!path) return '';
+  const c = sgUrlCache[path];
+  if(c && c.exp > Date.now()) return c.url;
+  if(sgUrlPending[path]) return sgUrlPending[path];
+  sgUrlPending[path] = (async()=>{
+    try{
+      const headers = await sgAuthHeaders();
+      if(!headers) return '';
+      const url = SUPABASE_URL + '/storage/v1/object/sign/' + SG_BUCKET + '/' + sgEncPath(path);
+      const res = await fetch(url, {
+        method:'POST',
+        headers:Object.assign({}, headers, {'Content-Type':'application/json'}),
+        body:JSON.stringify({expiresIn:86400})
+      });
+      if(!res.ok) return '';
+      const j = await res.json();
+      let u = (j && (j.signedURL || j.signedUrl || j.signed_url)) || '';
+      if(!u) return '';
+      if(/^https?:\/\//i.test(u)){}
+      else if(u.indexOf('/storage/v1/') === 0) u = SUPABASE_URL + u;
+      else if(u.charAt(0) === '/') u = SUPABASE_URL + '/storage/v1' + u;
+      else u = SUPABASE_URL + '/storage/v1/' + u;
+      sgUrlCache[path] = {url:u, exp:Date.now() + 20*3600*1000};
+      return u;
+    }catch(e){
+      return '';
+    }finally{
+      delete sgUrlPending[path];
+    }
+  })();
+  return sgUrlPending[path];
+}
+
+async function sgResolveSigned(blocks){
+  await Promise.all(blocks.map(async b=>{
+    if(b.photo_path && !b._newFile && !b._removePhoto){
+      b._signedUrl = await sgSignUrl(b.photo_path);
+    }
+  }));
+}
+
+function sgCompressImage(file){
+  return new Promise(resolve=>{
+    const doneFallback = ()=>{
+      const ext = String(file.name||'foto.jpg').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
+      resolve({blob:file, ext:ext, contentType:file.type || 'image/jpeg'});
+    };
+    const drawBlob = (bmp)=>{
+      try{
+        const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+        if(!w || !h){ doneFallback(); return; }
+        const maxSide = 1600;
+        const k = Math.min(1, maxSide / Math.max(w, h));
+        const cw = Math.max(1, Math.round(w*k)), ch = Math.max(1, Math.round(h*k));
+        const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,cw,ch);
+        ctx.drawImage(bmp, 0, 0, cw, ch);
+        if(bmp.close) try{ bmp.close(); }catch(e){}
+        c.toBlob(b=>{
+          if(b) resolve({blob:b, ext:'jpg', contentType:'image/jpeg'});
+          else doneFallback();
+        }, 'image/jpeg', 0.82);
+      }catch(e){ doneFallback(); }
+    };
+    const viaImg = ()=>{
+      try{
+        const u = URL.createObjectURL(file); const im = new Image();
+        im.onload = ()=>{ drawBlob(im); setTimeout(()=>{ try{URL.revokeObjectURL(u);}catch(e){} }, 1000); };
+        im.onerror = ()=>{ try{URL.revokeObjectURL(u);}catch(e){} doneFallback(); };
+        im.src = u;
+      }catch(e){ doneFallback(); }
+    };
+    if(typeof createImageBitmap === 'function'){
+      try{
+        createImageBitmap(file, {imageOrientation:'from-image'}).then(drawBlob).catch(()=>{
+          createImageBitmap(file).then(drawBlob).catch(viaImg);
+        });
+      }catch(e){ viaImg(); }
+    } else viaImg();
+  });
+}
+
+/* ---------- Helper UI bersama ---------- */
+function sgErrText(e){ return (e && typeof e === 'object' && e.message) ? String(e.message) : String(e || ''); }
+function sgIsAuthErr(e){
+  const m = sgErrText(e);
+  return (e && typeof e === 'object' && (e.status === 401 || e.code === 'PGRST301')) || /jwt|token.*expired|invalid token|sesi login supabase (belum aktif|tidak ditemukan)/i.test(m);
+}
+function sgIsSetupErr(e){
+  const m = sgErrText(e);
+  return (e && typeof e === 'object' && (e.code === '42501' || e.code === 'PGRST205' || e.status === 403)) ||
+    /permission denied|row-level security|\brls\b|bucket not found|does not exist|not find the table/i.test(m);
+}
+
+function sgNoticeHtml(kind, msg, opts){
+  const o = opts || {};
+  let extra = '';
+  if(o.sql){
+    extra = '<div class="row">' +
+      '<button type="button" class="sgm-btn sm primary" data-sg-copy-sql>Salin SQL Setup Gallery</button>' +
+      '<a class="sgm-btn sm" href="' + SG_SQL_EDITOR + '" target="_blank" rel="noopener">Buka Supabase SQL Editor &#8599;</a>' +
+      '<button type="button" class="sgm-btn sm" data-sg-retry-load>Muat Ulang</button>' +
+      '</div>' +
+      '<div style="margin-top:6px;font-size:.72rem;opacity:.85">SQL ini hanya mengatur tabel <code>slc_gallery</code> &amp; bucket <code>slc-gallery</code> — aman dijalankan ulang dan tidak mengubah data Calendar / SLC Tracker yang sudah ada.</div>';
+  } else if(o.relogin){
+    extra = '<div class="row"><a class="sgm-btn sm primary" href="../index.html?next=slc-dashboard%2Findex.html#login">Login Ulang di Landing &rarr;</a></div>';
+  }
+  return '<div class="sgm-notice ' + kind + '"><div>' + msg + '</div>' + extra + '</div>';
+}
+
+function sgCopySql(btn){
+  const done = ()=>{
+    if(!btn) return;
+    const old = btn.textContent;
+    btn.textContent = '✓ SQL Tersalin!';
+    setTimeout(()=>{ btn.textContent = old; }, 2200);
+  };
+  const fallback = ()=>{
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = SG_SQL_TEXT; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta); done();
+    }catch(e){ prompt('Tekan Ctrl+A lalu Ctrl+C untuk menyalin SQL:', SG_SQL_TEXT); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SG_SQL_TEXT).then(done, fallback);
+  } else fallback();
+}
+
+function sgEnsureLightbox(){
+  let lb = document.getElementById('sgmLightbox');
+  if(lb) return lb;
+  lb = document.createElement('div');
+  lb.id = 'sgmLightbox'; lb.className = 'sgm-lb'; lb.hidden = true;
+  lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true');
+  lb.innerHTML = '<div class="sgm-lb-backdrop" data-sg-lb-close></div>' +
+    '<div class="sgm-lb-box"><button type="button" class="sgm-lb-close" data-sg-lb-close aria-label="Tutup">&#10005;</button>' +
+    '<img id="sgmLbImg" alt="Foto gallery SLC"><div class="sgm-lb-cap" id="sgmLbCap"></div></div>';
+  document.body.appendChild(lb);
+  return lb;
+}
+function sgOpenLightbox(src, cap){
+  if(!src) return;
+  const lb = sgEnsureLightbox();
+  document.getElementById('sgmLbImg').src = src;
+  document.getElementById('sgmLbCap').textContent = cap || '';
+  lb.hidden = false;
+}
+function sgCloseLightbox(){
+  const lb = document.getElementById('sgmLightbox');
+  if(lb) lb.hidden = true;
+}
+
+/* ============================================================
+   EDITOR DI EDIT TRACKER (sub-pill "SLC Gallery")
+   ============================================================ */
+function sgCollectEditor(){
+  const cards = document.querySelectorAll('#editContent [data-sgb-card]');
+  if(!cards.length || sgEd.blocks.length !== 9) return;
+  cards.forEach(el=>{
+    const i = parseInt(el.getAttribute('data-sgb-card'),10);
+    if(isNaN(i) || i < 0 || i > 8 || !sgEd.blocks[i]) return;
+    const note = el.querySelector('[data-sgb="note"]');
+    const title = el.querySelector('[data-sgb="title"]');
+    if(note) sgEd.blocks[i].note = note.value;
+    if(title) sgEd.blocks[i].title = title.value;
+  });
+  if(sgEd.slcName && sgEd.month){
+    const k = sgDraftKey(sgEd.slcName, sgEd.month);
+    if(sgEd.dirty) sgDrafts[k] = sgEd.blocks;
+    else if(sgDrafts[k] === sgEd.blocks) delete sgDrafts[k];
+  }
+}
+
+function sgMarkEditorDirty(msg){
+  sgEd.userTouched = true;
+  sgEd.dirty = true;
+  sgCollectEditor();
+  if(sgEd.slcName && sgEd.month) sgDrafts[sgDraftKey(sgEd.slcName, sgEd.month)] = sgEd.blocks;
+  const df = document.getElementById('sgmDirtyFlag');
+  if(df) df.textContent = msg || 'Ada perubahan belum disimpan';
+}
+
+function sgPhotoAreaHtml(b, i){
+  const src = b._previewUrl || (!b._removePhoto ? b._signedUrl : '');
+  const camSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
+  const inner = src
+    ? '<img src="' + esc(src) + '" alt="' + esc(b.title || SG_NAMES[i]) + '" onerror="this.style.display=\'none\'"><span class="sgm-drop-badge">Klik ganti foto</span>'
+    : '<div class="sgm-drop-empty">' + camSvg + '<span>Klik untuk pilih foto</span></div>';
+  const rm = (src || b.photo_path)
+    ? '<button type="button" class="sgm-mini" data-sg-remove-photo="' + i + '">Hapus Foto</button>'
+    : '';
+  return '<label class="sgm-drop">' + inner + '<input type="file" accept="image/*" data-sg-file="' + i + '"></label>' +
+         '<div class="sgm-photo-actions">' + rm + '</div>';
+}
+
+function sgEditorToolbarHtml(){
+  const items = (sgMonthSumCache[sgSlcKey(sgEd.slcName)] || {}).items || [];
+  const chips = items.slice(0, 12).map(it=>{
+    const active = it.ym === sgEd.month ? ' active' : '';
+    return '<button type="button" class="sgm-chip' + active + '" data-sg-edit-chip="' + it.ym + '">' +
+      sgFmtMonth(it.ym) + '<span class="n">' + it.count + '/9</span></button>';
+  }).join('');
+  return '<div class="sgm-panel" style="margin-bottom:14px;box-shadow:none;background:#f9fcff">' +
+    '<div class="sgm-top" style="margin-bottom:10px">' +
+      '<div><div class="sgm-title" style="font-size:1rem">Update Kondisi Bulanan — SLC ' + esc(sgEd.slcName) + '</div>' +
+      '<p class="sgm-sub">Pilih bulan, isi foto &amp; catatan 9 blok, lalu klik <b>Simpan Update Bulan Ini</b> (atau tombol utama <b>Simpan Perubahan</b>).</p></div>' +
+      '<div class="sgm-controls">' +
+        '<input type="month" data-sg-edit-month value="' + esc(sgEd.month) + '" aria-label="Bulan update gallery">' +
+        '<button type="button" class="sgm-btn" data-sg-edit-thismonth>Bulan Ini</button>' +
+        '<button type="button" class="sgm-btn" data-sg-edit-reload title="Ambil ulang data bulan ini dari Supabase">&#8635; Muat Ulang</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sgm-chips" style="margin-bottom:0" id="sgmEdChips">' +
+      (chips ? '<span class="sgm-chips-label">Bulan terisi (' + items.length + '):</span>' + chips : '<span class="sgm-chips-label">Belum ada bulan tersimpan untuk SLC ini — bulan yang kamu isi &amp; simpan akan muncul di sini.</span>') +
+    '</div>' +
+  '</div>';
+}
+
+function sgEditorCardsHtml(){
+  const gddCls = ['gdd-good','gdd-diff','gdd-diffr'];
+  const secHead = (n, txt) => '<h4 class="sgm-sec-head"><span class="num">' + n + '</span>' + txt + '</h4>';
+  let html = '<div class="sgm-ed-grid">';
+  for(let i=0;i<9;i++){
+    if(i===0) html += secHead(1, 'Fasilitas SLC (3 blok tetap)');
+    if(i===3) html += secHead(2, 'Kondisi Lahan / Plot (judul bebas, bisa diganti sesuai lahan)');
+    if(i===6) html += secHead(3, 'GDD — Good, Difficult, Different');
+    const b = sgEd.blocks[i];
+    const gdd = i >= 6, plot = i >= 3 && i < 6;
+    const cls = 'sgm-card-edit' + (gdd ? ' ' + gddCls[i-6] : '');
+    html += '<div class="' + cls + '" data-sgb-card="' + i + '">';
+    if(plot){
+      html += '<div class="sgm-lbl"><span>Judul Blok ' + (i+1) + ' (bebas)</span></div>' +
+        '<input type="text" data-sgb="title" maxlength="80" placeholder="' + esc(SG_NAMES[i]) + '" value="' + esc(b.title || '') + '">';
+    } else {
+      html += '<div class="sgm-lbl"><span>' + esc(b.title || SG_NAMES[i]) + '</span></div>';
+    }
+    if(!gdd){
+      html += '<div class="sgm-photo-wrap" data-sg-photo-area="' + i + '">' + sgPhotoAreaHtml(b, i) + '</div>';
+      html += '<textarea data-sgb="note" rows="2" placeholder="Catatan kondisi bulan ini (opsional)...">' + esc(b.note || '') + '</textarea>';
+    } else {
+      const ph = i===6 ? 'Hal baik / pencapaian bulan ini (Good)...' : (i===7 ? 'Kendala / hal sulit bulan ini (Difficult)...' : 'Perbedaan / hal baru yang diamati (Different)...');
+      html += '<textarea data-sgb="note" rows="4" style="min-height:112px" placeholder="' + ph + '">' + esc(b.note || '') + '</textarea>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function sgEditorBottomHtml(){
+  return '<div class="sgm-savebar">' +
+    '<div class="sgm-save-left">' +
+      '<button type="button" class="sgm-btn green" data-sg-save-btn ' + (sgEd.saving ? 'disabled' : '') + '>' +
+        (sgEd.saving ? 'Menyimpan ke Supabase...' : 'Simpan Update ' + esc(sgFmtMonth(sgEd.month)) + ' ke Supabase') + '</button>' +
+      '<span class="sgm-status' + (sgEd.saveErr ? ' err' : '') + '" id="sgmEdStatus">' +
+        (sgEd.saveErr ? esc(sgEd.saveErr) : (sgEd.saveMsg ? esc(sgEd.saveMsg) : '')) + '</span>' +
+    '</div>' +
+    '<div class="sgm-save-left">' +
+      '<span class="sgm-dirty" id="sgmDirtyFlag">' + (sgEd.dirty ? 'Ada perubahan belum disimpan' : '') + '</span>' +
+      '<button type="button" class="sgm-btn" data-sg-open-view>Lihat di Tab SLC Gallery &rarr;</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function sgRenderEditorNotices(){
+  const wrap = document.getElementById('sgmEdNotices');
+  if(!wrap) return;
+  let html = '';
+  if(sgEd.loadErr){
+    html += sgNoticeHtml('warn', '<b>Data online bulan ini belum berhasil dimuat.</b> Isian di bawah tetap bisa disunting. Detail: ' + esc(sgEd.loadErr),
+      {sql: sgIsSetupErr(sgEd.loadErr) || sgIsAuthErr(sgEd.loadErr), relogin: sgIsAuthErr(sgEd.loadErr)});
+  }
+  if(sgEd.saveErr){
+    html += sgNoticeHtml('err', '<b>Gagal menyimpan ke Supabase:</b> ' + esc(sgEd.saveErr),
+      {sql: sgIsSetupErr(sgEd.saveErr), relogin: sgIsAuthErr(sgEd.saveErr)});
+  } else if(sgEd.saveMsg){
+    html += sgNoticeHtml('ok', '&#10003; ' + esc(sgEd.saveMsg));
+  }
+  wrap.innerHTML = html;
+}
+
+function sgRenderEditorDynamic(){
+  const host = document.getElementById('sgEditHost');
+  if(!host) return;
+  if(!host.querySelector('#sgmEdNotices')){
+    host.innerHTML = '<div id="sgmEdToolbarWrap"></div><div id="sgmEdNotices"></div><div id="sgmEdCardsWrap"></div><div id="sgmEdBottomWrap"></div>';
+  }
+  const tw = document.getElementById('sgmEdToolbarWrap');
+  if(tw) tw.innerHTML = sgEditorToolbarHtml();
+  const cw = document.getElementById('sgmEdCardsWrap');
+  if(cw) cw.innerHTML = sgEditorCardsHtml();
+  const bw = document.getElementById('sgmEdBottomWrap');
+  if(bw) bw.innerHTML = sgEditorBottomHtml();
+  sgRenderEditorNotices();
+}
+
+function sgRefreshEditorNoticesAndChips(){
+  sgRenderEditorNotices();
+  const tw = document.getElementById('sgmEdToolbarWrap');
+  if(tw){
+    const ch = tw.querySelector('#sgmEdChips');
+    if(ch){
+      const tmpDiv = document.createElement('div');
+      tmpDiv.innerHTML = sgEditorToolbarHtml();
+      const nch = tmpDiv.querySelector('#sgmEdChips');
+      if(nch) ch.innerHTML = nch.innerHTML;
+    }
+  }
+  const bw = document.getElementById('sgmEdBottomWrap');
+  if(bw && !bw.contains(document.activeElement)) bw.innerHTML = sgEditorBottomHtml();
+}
+
+function sgMountEditor(host, slcName){
+  if(!host) return;
+  // Simpan ketikan SLC/bulan sebelumnya ke draft memory sebelum ganti konteks
+  if(sgEd.slcName && document.querySelector('#editContent [data-sgb-card]')){
+    sgCollectEditor();
+  }
+  const sameContext = (sgEd.slcName === slcName && sgEd.month);
+  sgEd.slcName = slcName;
+  if(!sgEd.month) sgEd.month = sgThisMonth();
+  sgEd.saveMsg = ''; sgEd.saveErr = null;
+  const k = sgDraftKey(sgEd.slcName, sgEd.month);
+  sgEd.dirty = !!sgDrafts[k];
+  sgEd.userTouched = sgEd.dirty;
+  if(sgDrafts[k]) sgEd.blocks = sgDrafts[k];
+  else sgEd.blocks = sgBlankBlocks();
+  sgRenderEditorDynamic();
+
+  const slcLower = sgSlcKey(slcName), ym = sgEd.month;
+  const req = ++sgEd.reqSeq;
+  sgLoadMonthSummary(slcLower, false).then(()=>{
+    if(req !== sgEd.reqSeq || sgSlcKey(sgEd.slcName) !== slcLower) return;
+    sgRefreshEditorNoticesAndChips();
+  });
+  if(sgDrafts[k]){
+    sgEd.loading = false;
+  } else {
+    sgLoadEditorMonthData(slcLower, ym, req);
+  }
+}
+
+async function sgLoadEditorMonthData(slcLower, ym, req){
+  sgEd.loading = true; sgEd.loadErr = null;
+  const headers = await sgAuthHeaders();
+  if(!headers){
+    sgEd.loading = false;
+    if(req === sgEd.reqSeq){
+      sgEd.loadErr = 'Sesi login Supabase belum aktif.';
+      sgRenderEditorNotices();
+    }
+    return;
+  }
+  try{
+    const rows = await sgFetchRows(slcLower, ym, headers);
+    if(req !== sgEd.reqSeq || sgSlcKey(sgEd.slcName) !== slcLower || sgEd.month !== ym) return;
+    const k = sgDraftKey(sgEd.slcName, ym);
+    if(!sgDrafts[k] && !sgEd.dirty){
+      const blocks = sgNormalizeBlocks(rows);
+      await sgResolveSigned(blocks);
+      if(req !== sgEd.reqSeq || sgSlcKey(sgEd.slcName) !== slcLower || sgEd.month !== ym) return;
+      if(!sgDrafts[k] && !sgEd.dirty){
+        sgEd.blocks = blocks;
+        sgEd.dirty = false;
+        sgRenderEditorDynamic();
+      }
+    }
+    sgEd.loadErr = null;
+    sgEd.loading = false;
+    sgRenderEditorNotices();
+  }catch(e){
+    if(req !== sgEd.reqSeq) return;
+    sgEd.loading = false;
+    sgEd.loadErr = String(e && e.message || e);
+    sgRenderEditorNotices();
+    const bw = document.getElementById('sgmEdBottomWrap');
+    if(bw) bw.innerHTML = sgEditorBottomHtml();
+  }
+}
+
+function sgChangeEditorMonth(ym){
+  if(!/^\d{4}-\d{2}$/.test(ym||'')) return;
+  sgCollectEditor();
+  sgEd.month = ym;
+  sgEd.saveMsg = ''; sgEd.saveErr = null; sgEd.loadErr = null;
+  const k = sgDraftKey(sgEd.slcName, ym);
+  sgEd.blocks = sgDrafts[k] || sgBlankBlocks();
+  sgEd.userTouched = !!sgDrafts[k];
+  sgEd.dirty = !!sgDrafts[k];
+  sgEd.reqSeq++;
+  const req = sgEd.reqSeq;
+  sgRenderEditorDynamic();
+  if(sgDrafts[k]){
+    sgLoadMonthSummary(sgSlcKey(sgEd.slcName), false).then(()=> sgRefreshEditorNoticesAndChips());
+  } else {
+    sgLoadEditorMonthData(sgSlcKey(sgEd.slcName), ym, req);
+  }
+}
+
+async function sgSaveEditorMonth(opts){
+  if(sgEd.saving) return;
+  sgCollectEditor();
+  sgEd.saving = true; sgEd.saveErr = null; sgEd.saveMsg = '';
+  sgRefreshEditorNoticesAndChips();
+  const setStatus = (t)=>{
+    const el = document.getElementById('sgmEdStatus');
+    if(el){ el.textContent = t; el.classList.remove('err'); }
+  };
+  try{
+    const headers = await sgAuthHeaders();
+    if(!headers) throw new Error('Sesi login Supabase tidak ditemukan atau sudah kedaluwarsa. Silakan login ulang dari Landing.');
+
+    const slcLower = sgSlcKey(sgEd.slcName), ym = sgEd.month;
+    const nowIso = new Date().toISOString();
+    const email = (typeof SB_USER !== 'undefined' && SB_USER && SB_USER.email) ? SB_USER.email : '';
+    const oldPaths = [];
+    const payload = [];
+    let uploaded = 0;
+    const totalUpload = sgEd.blocks.filter((b,i)=> i<6 && b._newFile).length;
+
+    for(let i=0;i<9;i++){
+      const b = sgEd.blocks[i];
+      const gdd = i >= 6, plot = i >= 3 && i < 6;
+      let path = b.photo_path || null;
+      if(!gdd && b._newFile){
+        uploaded++;
+        setStatus('Mengupload foto ' + uploaded + ' dari ' + totalUpload + ' ke Supabase Storage...');
+        const packed = await sgCompressImage(b._newFile);
+        const nextPath = slcLower + '/' + ym + '/' + (i+1) + '-' + Date.now() + '.' + packed.ext;
+        await sgStorageUpload(nextPath, packed.blob, packed.contentType, headers);
+        if(path) oldPaths.push(path);
+        path = nextPath;
+      } else if(!gdd && b._removePhoto){
+        if(path) oldPaths.push(path);
+        path = null;
+      }
+      payload.push({
+        slc_key: slcLower,
+        month: ym + '-01',
+        block: i + 1,
+        title: plot ? (String(b.title||'').trim() || SG_NAMES[i]) : SG_NAMES[i],
+        note: String(b.note||'').trim(),
+        photo_path: path,
+        updated_by: email,
+        updated_at: nowIso
+      });
+    }
+
+    setStatus('Menyimpan 9 blok ke tabel slc_gallery...');
+    const saved = await sgUpsertRows(payload, headers);
+
+    setStatus('Merapikan file foto lama...');
+    if(oldPaths.length){
+      await Promise.all(oldPaths.map(p=> sgStorageRemove(p, headers)));
+    }
+
+    // Bersihkan preview blob & draft lama
+    sgEd.blocks.forEach(b=>{
+      if(b._previewUrl && b._previewUrl.indexOf('blob:') === 0){ try{ URL.revokeObjectURL(b._previewUrl); }catch(e){} }
+    });
+    sgEd.blocks = sgNormalizeBlocks(saved.length ? saved : payload);
+    delete sgDrafts[sgDraftKey(sgEd.slcName, ym)];
+    sgEd.userTouched = false;
+    sgEd.dirty = false;
+
+    await sgResolveSigned(sgEd.blocks);
+    await sgLoadMonthSummary(slcLower, true);
+
+    // Supaya tab SLC Gallery langsung menarik data terbaru bulan ini
+    sgView.loadedKey = '';
+
+    sgEd.saveMsg = 'Update ' + sgFmtMonth(ym) + ' untuk SLC ' + sgEd.slcName + ' tersimpan ke Supabase (' + sgEd.blocks.length + ' blok).';
+    sgEd.saveErr = null;
+    updateStorageBadge('Gallery SLC ' + sgEd.slcName + ' tersimpan ke Supabase');
+  }catch(e){
+    sgEd.saveErr = String(e && e.message || e);
+    sgEd.saveMsg = '';
+    updateStorageBadge('Gagal simpan gallery — lihat pesan error', true);
+  }finally{
+    sgEd.saving = false;
+    sgRenderEditorDynamic();
+  }
+}
+
+function sgGoToGalleryView(slcName, month){
+  const row = SLC_DATA.find(x=>x.name === slcName);
+  if(row && regionFilter){
+    regionFilter.value = 'ALL';
+    populateSlcOptions();
+  }
+  if(slcName && slcFilter) slcFilter.value = slcName;
+  if(month) sgView.month = month;
+  sgView.slcName = slcName || sgView.slcName;
+  sgView.loadedKey = '';
+  switchTab('gallery');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function sgSyncJumpMonth(){
+  if(editSection === 'slc_gallery' && sgEd.month){
+    sgView.month = sgEd.month;
+    sgView.slcName = editSlcName;
+    sgView.loadedKey = '';
+  }
+}
+
+/* ============================================================
+   TAMPILAN TAB SLC GALLERY (board bulanan + profil cards)
+   ============================================================ */
+function sgViewChipsHtml(){
+  const items = (sgMonthSumCache[sgSlcKey(sgView.slcName)] || {}).items || [];
+  if(!items.length) return '';
+  return '<div class="sgm-chips"><span class="sgm-chips-label">Bulan terisi (' + items.length + '):</span>' +
+    items.slice(0, 18).map(it=>{
+      const active = it.ym === sgView.month ? ' active' : '';
+      return '<button type="button" class="sgm-chip' + active + '" data-sg-view-chip="' + it.ym + '">' + sgFmtMonth(it.ym) + '</button>';
+    }).join('') + '</div>';
+}
+
+function sgViewInfoHtml(){
+  const x = SLC_DATA.find(r=>r.name === sgView.slcName) || {};
+  const info = [
+    ['Region', x.region], ['Provinsi', x.province], ['Kota / Kab.', x.city],
+    ['Area Lahan', x.area_m2 ? (fmt(x.area_m2) + ' m²') : '-'], ['PIC SLC', x.pic], ['Altitude', x.altitude ? (x.altitude + ' m ASL') : '-']
+  ];
+  return '<div class="sgm-info">' + info.map(([k,v])=>'<div><b>' + esc(k) + '</b><span>' + esc(v || '-') + '</span></div>').join('') + '</div>';
+}
+
+const SG_CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
+
+function sgViewBodyHtml(){
+  if(sgView.err){
+    const auth = sgIsAuthErr(sgView.err);
+    const sql = sgIsSetupErr(sgView.err) || auth;
+    return sgNoticeHtml('err', '<b>Gallery bulanan belum bisa dimuat dari Supabase.</b><br>Detail: ' + esc(sgView.err),
+      {sql: sql, relogin: auth}) +
+      '<div style="margin-bottom:10px"><button type="button" class="sgm-btn sm" data-sg-view-reload>Coba Lagi</button></div>';
+  }
+  if(sgView.loading && !sgView.rows.length){
+    return '<div class="sgm-empty"><h4>Memuat update ' + esc(sgFmtMonth(sgView.month)) + '...</h4><p>Mengambil foto &amp; catatan dari Supabase.</p></div>';
+  }
+  const hasAny = (sgView.rows && sgView.rows.length > 0);
+  const byBlock = {};
+  (sgView.rows || []).forEach(r=>{ byBlock[parseInt(r.block,10)] = r; });
+  const items = (sgMonthSumCache[sgSlcKey(sgView.slcName)] || {}).items || [];
+
+  if(!hasAny && !sgView.loading){
+    const chips = items.filter(it=>it.ym !== sgView.month).slice(0,6).map(it=>
+      '<button type="button" class="sgm-chip" data-sg-view-chip="' + it.ym + '">' + sgFmtMonth(it.ym) + '</button>').join('');
+    return '<div class="sgm-empty">' +
+      '<h4>Belum ada update kondisi bulan ' + esc(sgFmtMonth(sgView.month)) + ' untuk SLC ' + esc(sgView.slcName) + '</h4>' +
+      '<p>Pilih bulan lain yang sudah terisi di atas, atau isi update kondisi bulan ini lewat Edit Tracker.</p>' +
+      (chips ? '<div style="margin-bottom:14px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center"><span style="font-size:.78rem;font-weight:700">Bulan yang sudah terisi:</span>' + chips + '</div>' : '') +
+      '<div class="sgm-empty-btns">' +
+        '<button type="button" class="sgm-btn green" data-sg-view-edit-btn>Isi Update di Edit Tracker &rarr;</button>' +
+        '<button type="button" class="sgm-btn" data-sg-view-thismonth>Bulan Ini</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  let cards = '';
+  for(let i=0;i<6;i++){
+    const r = byBlock[i+1] || {};
+    const title = (i>=3 && i<6) ? (String(r.title||'').trim() || SG_NAMES[i]) : SG_NAMES[i];
+    const note = String(r.note||'').trim();
+    const url = r._signedUrl || '';
+    const tag = (i>=3) ? '<span class="sgm-plot-tag">Blok Lahan ' + (i-2) + '</span>' : '';
+    cards += '<div class="sgm-card" data-sg-block="' + (i+1) + '">' +
+      '<div class="sgm-photo-box">' +
+        (url ? '<img src="' + esc(url) + '" alt="' + esc(title) + '" loading="lazy" onerror="this.classList.add(\'sgm-img-err\')" data-sg-zoom-src="' + esc(url) + '" data-sg-zoom-cap="' + esc('SLC ' + sgView.slcName + ' — ' + title + ' (' + sgFmtMonth(sgView.month) + ')') + '">' : SG_CAM_SVG) +
+      '</div>' +
+      '<div class="sgm-card-cap">' + tag + '<div class="sgm-cap-title">' + esc(title) + '</div>' +
+        (note ? '<p class="sgm-cap-note">' + esc(note) + '</p>' : '') + '</div>' +
+    '</div>';
+  }
+
+  const gddMeta = [
+    {cls:'good', label:'Good', sub:'Hal baik & pencapaian'},
+    {cls:'difficult', label:'Difficult', sub:'Kendala & tantangan'},
+    {cls:'different', label:'Different', sub:'Temuan / perbedaan'}
+  ];
+  let gdd = '';
+  for(let j=0;j<3;j++){
+    const r = byBlock[j+7] || {};
+    const note = String(r.note||'').trim();
+    gdd += '<div class="sgm-gdd ' + gddMeta[j].cls + '" data-sg-block="' + (j+7) + '">' +
+      '<div class="sgm-gdd-head"><span class="sgm-gdd-dot"></span>' + gddMeta[j].label + '</div>' +
+      '<p class="sgm-gdd-body">' + (note ? esc(note) : '—') + '</p>' +
+    '</div>';
+  }
+
+  return '<div class="sgm-layout">' +
+    '<div class="sgm-photo-grid">' + cards + '</div>' +
+    '<div class="sgm-gdd-col">' + gdd + '</div>' +
+  '</div>';
+}
+
+function sgRenderGalleryTab(rows){
+  const host = document.getElementById('sgMonthlyView');
+  if(!host) return;
+  const list = (rows && rows.length) ? rows : SLC_DATA;
+  if(!list || !list.length) return;
+
+  // Sinkron dengan filter SLC global hanya ketika nilainya berubah dari luar board
+  const fv = slcFilter ? slcFilter.value : 'ALL';
+  if(fv !== sgLastSlcFilterVal){
+    sgLastSlcFilterVal = fv;
+    if(fv && fv !== 'ALL') sgView.slcName = fv;
+  }
+  if(!sgView.slcName || !list.some(x=>x.name === sgView.slcName)){
+    sgView.slcName = list[0].name;
+  }
+  if(!/^\d{4}-\d{2}$/.test(sgView.month||'')) sgView.month = sgThisMonth();
+
+  const key = sgSlcKey(sgView.slcName) + '|' + sgView.month;
+  const needFetch = (sgView.loadedKey !== key && sgView.fetchingKey !== key);
+
+  // Bangun kerangka hanya sekali supaya dropdown / input bulan tidak kehilangan fokus
+  if(!host.dataset.shell){
+    host.innerHTML = '<div class="sgm-panel">' +
+      '<div class="sgm-top">' +
+        '<div><h2 class="sgm-title">SLC Gallery — Update Kondisi Bulanan</h2>' +
+        '<p class="sgm-sub">Kondisi fasilitas (Saung, Photobooth, Taman), lahan/plot, dan refleksi GDD per bulan. Klik foto untuk memperbesar.</p></div>' +
+        '<div class="sgm-controls">' +
+          '<select data-sg-view-slc aria-label="Pilih SLC untuk gallery bulanan"></select>' +
+          '<button type="button" class="sgm-btn sm" data-sg-view-prev title="Bulan sebelumnya">&#9664;</button>' +
+          '<input type="month" data-sg-view-month aria-label="Bulan gallery">' +
+          '<button type="button" class="sgm-btn sm" data-sg-view-next title="Bulan berikutnya">&#9654;</button>' +
+          '<button type="button" class="sgm-btn sm" data-sg-view-thismonth>Bulan Ini</button>' +
+          '<button type="button" class="sgm-btn sm" data-sg-view-reload title="Muat ulang dari Supabase">&#8635;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="sgmViewChips"></div>' +
+      '<div id="sgmViewInfo"></div>' +
+      '<div id="sgmViewBody"></div>' +
+      '<div class="sgm-meta" id="sgmViewMeta"></div>' +
+    '</div>';
+    host.dataset.shell = '1';
+  }
+
+  const sel = host.querySelector('[data-sg-view-slc]');
+  const sig = list.map(x=>x.name).join('|');
+  if(sel.dataset.sig !== sig){
+    sel.innerHTML = list.map(x=>'<option value="' + esc(x.name) + '">SLC ' + esc(x.name) + '</option>').join('');
+    sel.dataset.sig = sig;
+  }
+  sel.value = sgView.slcName;
+
+  const mi = host.querySelector('[data-sg-view-month]');
+  if(document.activeElement !== mi) mi.value = sgView.month;
+
+  const ch = document.getElementById('sgmViewChips'); if(ch) ch.innerHTML = sgViewChipsHtml();
+  const inf = document.getElementById('sgmViewInfo'); if(inf) inf.innerHTML = sgViewInfoHtml();
+  const bd = document.getElementById('sgmViewBody'); if(bd) bd.innerHTML = sgViewBodyHtml();
+
+  const meta = document.getElementById('sgmViewMeta');
+  if(meta){
+    const lastTxt = sgView.lastUpdated ? ('Latest update: ' + new Date(sgView.lastUpdated).toLocaleString('id-ID')) : ('Bulan aktif: ' + sgFmtMonth(sgView.month));
+    meta.innerHTML = '<span>' + esc(lastTxt) + '</span>' +
+      '<button type="button" class="sgm-btn sm green" data-sg-view-edit-btn>Edit Bulan Ini di Edit Tracker &rarr;</button>';
+  }
+
+  if(needFetch) sgLoadViewMonth(false);
+}
+
+async function sgLoadViewMonth(force){
+  const slcName = sgView.slcName, ym = sgView.month, slcLower = sgSlcKey(slcName);
+  if(!slcName || !ym) return;
+  const key = slcLower + '|' + ym;
+  if(sgView.fetchingKey === key) return;
+  if(sgView.loadedKey === key && !force) return;
+
+  const run = ++sgView.runSeq;
+  sgView.fetchingKey = key; sgView.loading = true; sgView.err = null;
+  const bd = document.getElementById('sgmViewBody');
+  if(bd) bd.innerHTML = sgViewBodyHtml();
+
+  sgLoadMonthSummary(slcLower, force).then(()=>{
+    if(run !== sgView.runSeq) return;
+    const ch = document.getElementById('sgmViewChips'); if(ch) ch.innerHTML = sgViewChipsHtml();
+  });
+
+  try{
+    const headers = await sgAuthHeaders();
+    if(!headers){ const e = new Error('Sesi login Supabase belum aktif. Silakan login dari Landing.'); e.status = 401; throw e; }
+    const rows = await sgFetchRows(slcLower, ym, headers);
+    await sgResolveSigned(rows);
+    if(run !== sgView.runSeq || sgView.slcName !== slcName || sgView.month !== ym) return;
+    sgView.rows = rows;
+    sgView.lastUpdated = rows.map(r=>String(r.updated_at||'')).sort().pop() || '';
+    sgView.loadedKey = key;
+    sgView.err = null;
+  }catch(e){
+    if(run !== sgView.runSeq) return;
+    sgView.err = String(e && e.message || e);
+    sgView.rows = [];
+    sgView.loadedKey = key; // cegah loop request otomatis saat error
+  }finally{
+    if(run === sgView.runSeq){
+      sgView.loading = false; sgView.fetchingKey = '';
+      sgRenderGalleryTab(typeof getFiltered === 'function' ? getFiltered() : SLC_DATA);
+    }
+  }
+}
+
+function sgSetViewMonth(ym){
+  if(!/^\d{4}-\d{2}$/.test(ym||'')) return;
+  sgView.month = ym;
+  sgRenderGalleryTab(typeof getFiltered === 'function' ? getFiltered() : SLC_DATA);
+}
+
+function sgOpenEditorFor(slcName, month){
+  editSlcName = slcName;
+  if(month) sgEd.month = month;
+  editSection = 'slc_gallery';
+  switchTab('edit');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- Event delegation terpusat (dipasang sekali) ---------- */
+if(!window.__sgGalleryEventsBound){
+  window.__sgGalleryEventsBound = true;
+
+  document.addEventListener('click', function(e){
+    const t = e.target && e.target.closest ? e.target : null;
+    if(!t) return;
+    let el;
+
+    if((el = t.closest('[data-sg-lb-close]')) || t.id === 'sgmLightbox'){
+      sgCloseLightbox(); return;
+    }
+    if((el = t.closest('[data-sg-zoom-src]'))){
+      e.preventDefault();
+      sgOpenLightbox(el.getAttribute('data-sg-zoom-src'), el.getAttribute('data-sg-zoom-cap'));
+      return;
+    }
+    if((el = t.closest('[data-sg-copy-sql]'))){
+      sgCopySql(el); return;
+    }
+    // Editor actions
+    if((el = t.closest('[data-sg-edit-chip]'))){
+      sgChangeEditorMonth(el.getAttribute('data-sg-edit-chip')); return;
+    }
+    if(t.closest('[data-sg-edit-thismonth]')){
+      sgChangeEditorMonth(sgThisMonth()); return;
+    }
+    if(t.closest('[data-sg-edit-reload]')){
+      if(sgEd.dirty && !confirm('Buang perubahan yang belum disimpan pada bulan ini dan muat ulang dari Supabase?')) return;
+      sgEd.dirty = false;
+      const k = sgDraftKey(sgEd.slcName, sgEd.month);
+      delete sgDrafts[k];
+      sgEd.userTouched = false; sgEd.saveErr = null; sgEd.saveMsg = '';
+      sgEd.blocks = sgBlankBlocks();
+      sgEd.reqSeq++;
+      const req = sgEd.reqSeq;
+      sgRenderEditorDynamic();
+      sgLoadEditorMonthData(sgSlcKey(sgEd.slcName), sgEd.month, req);
+      sgLoadMonthSummary(sgSlcKey(sgEd.slcName), true).then(()=> sgRefreshEditorNoticesAndChips());
+      return;
+    }
+    if(t.closest('[data-sg-retry-load]')){
+      if(activeTab === 'edit' && editSection === 'slc_gallery'){
+        sgEd.reqSeq++;
+        const req = sgEd.reqSeq;
+        sgLoadEditorMonthData(sgSlcKey(sgEd.slcName), sgEd.month, req);
+        sgLoadMonthSummary(sgSlcKey(sgEd.slcName), true);
+      } else {
+        sgView.loadedKey = '';
+        sgLoadViewMonth(true);
+      }
+      return;
+    }
+    if(t.closest('[data-sg-save-btn]')){
+      sgSaveEditorMonth({fromMainButton:false}); return;
+    }
+    if((el = t.closest('[data-sg-remove-photo]'))){
+      const i = parseInt(el.getAttribute('data-sg-remove-photo'),10);
+      if(sgEd.blocks[i]){
+        const b = sgEd.blocks[i];
+        if(b._previewUrl && b._previewUrl.indexOf('blob:') === 0){ try{URL.revokeObjectURL(b._previewUrl);}catch(e){} }
+        b._previewUrl = null; b._newFile = null; b._removePhoto = true;
+        sgMarkEditorDirty('Ada perubahan belum disimpan');
+        const area = document.querySelector('#editContent [data-sg-photo-area="' + i + '"]');
+        if(area) area.innerHTML = sgPhotoAreaHtml(b, i);
+      }
+      return;
+    }
+    if(t.closest('[data-sg-open-view]')){
+      sgCollectEditor();
+      sgGoToGalleryView(sgEd.slcName, sgEd.month); return;
+    }
+
+    // View actions
+    if((el = t.closest('[data-sg-view-chip]'))){
+      sgSetViewMonth(el.getAttribute('data-sg-view-chip')); return;
+    }
+    if(t.closest('[data-sg-view-prev]')){ sgSetViewMonth(sgShiftMonth(sgView.month, -1)); return; }
+    if(t.closest('[data-sg-view-next]')){ sgSetViewMonth(sgShiftMonth(sgView.month, 1)); return; }
+    if(t.closest('[data-sg-view-thismonth]')){ sgSetViewMonth(sgThisMonth()); return; }
+    if(t.closest('[data-sg-view-reload]')){
+      sgView.loadedKey = '';
+      sgLoadViewMonth(true); return;
+    }
+    if(t.closest('[data-sg-view-edit-btn]')){
+      sgOpenEditorFor(sgView.slcName, sgView.month); return;
+    }
+  });
+
+  document.addEventListener('change', function(e){
+    const t = e.target;
+    if(!t || !t.matches) return;
+    if(t.matches('input[data-sg-file]')){
+      const i = parseInt(t.getAttribute('data-sg-file'),10);
+      const f = t.files && t.files[0];
+      if(f && sgEd.blocks[i]){
+        if(!/^image\//i.test(f.type) && !/\.(jpe?g|png|webp|bmp|gif|heic)$/i.test(f.name||'')){
+          t.value = '';
+          alert('File yang dipilih harus berupa gambar (JPG, PNG, WEBP, dll).');
+          return;
+        }
+        const b = sgEd.blocks[i];
+        if(b._previewUrl && b._previewUrl.indexOf('blob:') === 0){ try{URL.revokeObjectURL(b._previewUrl);}catch(e){} }
+        b._newFile = f;
+        b._previewUrl = URL.createObjectURL(f);
+        b._removePhoto = false;
+        sgMarkEditorDirty('Ada perubahan belum disimpan (foto baru diupload saat Simpan)');
+        const area = document.querySelector('#editContent [data-sg-photo-area="' + i + '"]');
+        if(area) area.innerHTML = sgPhotoAreaHtml(b, i);
+      }
+      return;
+    }
+    if(t.matches('[data-sg-edit-month]')){
+      sgChangeEditorMonth(t.value); return;
+    }
+    if(t.matches('[data-sg-view-month]')){
+      sgSetViewMonth(t.value); return;
+    }
+    if(t.matches('[data-sg-view-slc]')){
+      sgView.slcName = t.value;
+      sgRenderGalleryTab(typeof getFiltered === 'function' ? getFiltered() : SLC_DATA);
+      return;
+    }
+  });
+
+  document.addEventListener('input', function(e){
+    const t = e.target;
+    if(t && t.closest && t.closest('#sgEditHost') && t.hasAttribute('data-sgb')){
+      sgMarkEditorDirty('Ada perubahan belum disimpan');
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') sgCloseLightbox();
+  });
+}
+
+</script>
+
+<style>
+/* ---------- Header kartu Profil SLC: Foto Tim Region sebagai latar + Foto PIC di kanan ---------- */
+.g-banner{height:auto;min-height:182px;padding:16px 18px;flex-direction:row;align-items:center;justify-content:space-between;gap:14px}
+.g-banner.has-team-bg .g-banner-left,
+.g-banner.has-team-bg .g-pic-wrap{text-shadow:0 1px 3px rgba(0,25,50,.35)}
+.g-team-bg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none}
+.g-banner-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
+.g-banner-names{min-width:0}
+.g-bg-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;align-items:center}
+.g-bg-btn{border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 9px;font-size:.62rem;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.18);color:#fff;line-height:1.25;backdrop-filter:blur(2px);text-shadow:none;display:inline-flex;align-items:center;gap:4px}
+.g-bg-btn:hover{background:rgba(255,255,255,.3)}
+.g-bg-btn.solid{background:rgba(255,255,255,.92);color:#004896;border-color:rgba(255,255,255,.92)}
+.g-bg-btn.solid:hover{background:#fff}
+.g-bg-btn.mini{padding:4px 7px}
+.g-pic-wrap{position:relative;z-index:1;width:86px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.g-pic-box{width:86px;height:104px;border-radius:12px;background:rgba(255,255,255,.18);border:1.5px dashed rgba(255,255,255,.7);overflow:hidden;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:4px;box-sizing:border-box;transition:transform .15s,background .15s}
+.g-pic-box:hover{transform:scale(1.03);background:rgba(255,255,255,.28)}
+.g-pic-box.has-photo{border-style:solid;border-color:rgba(255,255,255,.92);background:rgba(255,255,255,.96);padding:0;box-shadow:0 4px 12px rgba(0,20,40,.22)}
+.g-pic-box img{width:100%;height:100%;object-fit:cover;display:block}
+.g-pic-ico{font-size:1.4rem;line-height:1;font-weight:400;opacity:.95}
+.g-pic-txt{font-size:.72rem;font-weight:800;line-height:1.2;margin-top:4px}
+.g-pic-sub{font-size:.6rem;opacity:.88;line-height:1.2;margin-top:2px}
+.g-pic-btns{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.g-pic-btn{border:none;border-radius:7px;padding:4px 10px;font-size:.64rem;font-weight:800;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.95);color:#004896;line-height:1.2;box-shadow:0 1px 4px rgba(0,0,0,.14);text-shadow:none}
+.g-pic-btn:hover{background:#fff}
+.g-pic-btn.del{background:rgba(10,25,47,.45);color:#fff;box-shadow:none;padding:4px 7px}
+.g-pic-btn:disabled{opacity:.6;cursor:wait}
+@media(max-width:420px){
+  .g-banner{padding:14px;gap:10px;min-height:176px}
+  .g-pic-wrap,.g-pic-box{width:78px}
+  .g-pic-box{height:96px}
+}
+
+/* Editor dua foto di Edit Tracker > Profil & Skor */
+.ph-ed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-top:14px}
+.pic-ed-box{margin:0;background:#f7fbff;border:1px solid #d6e6f5;border-radius:12px;padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-width:0}
+.pic-ed-thumb{width:92px;height:108px;border-radius:10px;overflow:hidden;background:#e7eff8;border:1px dashed #a9c3dd;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:#5b7390;text-align:center;flex-shrink:0;line-height:1.35;padding:4px;box-sizing:border-box}
+.pic-ed-thumb.landscape{width:128px;height:82px}
+.pic-ed-thumb img{width:100%;height:100%;object-fit:cover;padding:0;border:0}
+.pic-ed-info{flex:1;min-width:185px}
+.pic-ed-title{font-weight:800;font-size:.94rem;color:#003875;margin-bottom:4px}
+.pic-ed-sub{font-size:.76rem;color:#4b627a;line-height:1.5;margin:0 0 10px}
+.pic-ed-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pic-ed-file-lbl{margin:0;cursor:pointer}
+.ph-ed-badge{display:inline-block;font-size:.71rem;font-weight:700;padding:4px 9px;border-radius:999px}
+.ph-ed-badge.warn{background:#fff7db;color:#8a5a00;border:1px solid #f5d97a}
+.ph-ed-badge.err{background:#fdecec;color:#b42318;border:1px solid #f5b5b0}
+
+/* Toast notifikasi upload foto (muncul di tab mana pun) */
+#picToast{position:fixed;right:18px;bottom:18px;z-index:200000;max-width:min(390px,calc(100vw - 36px));background:#0f2f57;color:#fff;padding:12px 15px;border-radius:12px;box-shadow:0 12px 32px rgba(0,30,70,.3);font-size:.82rem;font-weight:600;line-height:1.45;box-sizing:border-box}
+#picToast.err{background:#b42318}
+#picToast.ok{background:#1c6b2e}
+#picToast[hidden]{display:none}
+</style>
+
+<script>
+/* ============================================================
+   HEADER KARTU PROFIL 12 SLC:
+   - Foto Tim Region (team_photo) = LATAR/BACKGROUND header kartu
+     (menggantikan warna hijau/banner bawaan).
+   - Foto PIC (pic_photo) = 1 kotak foto di kanan dalam header.
+   - Disimpan di kolom data JSONB tabel public.slc_tracker (tanpa SQL
+     baru). Berkas foto di bucket privat slc-gallery (signed URL).
+   ============================================================ */
+(function(){
+  const SLOT_DEF = {
+    team: {
+      field: 'team_photo', folder: 'team-region', label: 'Foto Tim Region',
+      edTitle: 'Foto Tim Region (Latar Header)',
+      hint: 'Foto ini menggantikan background hijau di header kartu SLC. Nama SLC, lokasi, dan kotak Foto PIC tetap tampil di atasnya.',
+      landscape: true
+    },
+    pic: {
+      field: 'pic_photo', folder: 'pic', label: 'Foto PIC',
+      edTitle: 'Foto PIC (Kotak Kanan Header)',
+      hint: 'Foto PIC tampil di dalam 1 kotak foto di sebelah kanan header kartu, di atas latar Foto Tim Region.',
+      landscape: false
+    }
+  };
+  const KINDS = ['team', 'pic'];
+  const photoDrafts = {};  // 'team|Nama' -> {file, remove, previewUrl, dirty, error}
+  const busyMap = {};      // 'team|Nama' -> bool
+  let cardTarget = null;   // {kind, name}
+  let toastTimer = null;
+
+  const cardInput = document.createElement('input');
+  cardInput.type = 'file';
+  cardInput.accept = 'image/*';
+  cardInput.id = 'picCardFileInput';
+  cardInput.style.display = 'none';
+  document.body.appendChild(cardInput);
+
+  const toastEl = document.createElement('div');
+  toastEl.id = 'picToast';
+  toastEl.hidden = true;
+  document.body.appendChild(toastEl);
+
+  function showToast(msg, kind){
+    toastEl.textContent = msg || '';
+    toastEl.className = kind || '';
+    toastEl.hidden = !msg;
+    if(toastTimer) clearTimeout(toastTimer);
+    if(msg) toastTimer = setTimeout(()=>{ toastEl.hidden = true; }, 5000);
+  }
+
+  function dKey(kind, name){ return kind + '|' + name; }
+  function slotFolder(kind, name){
+    return SLOT_DEF[kind].folder + '/' + String(name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') + '/';
+  }
+  function bgCss(u){
+    return "linear-gradient(90deg,rgba(0,34,64,.72) 0%,rgba(0,40,72,.54) 56%,rgba(0,32,62,.44) 100%),url('" + String(u).replace(/'/g, '%27') + "')";
+  }
+
+  function knownUrl(path){
+    if(!path) return '';
+    try{
+      if(typeof sgUrlCache !== 'undefined' && sgUrlCache[path] && sgUrlCache[path].exp > Date.now()){
+        return sgUrlCache[path].url;
+      }
+    }catch(e){}
+    return '';
+  }
+
+  function isImageFile(f){
+    if(!f) return false;
+    return /^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name || '');
+  }
+
+  function revokeDraftPreview(d){
+    if(d && d.previewUrl && String(d.previewUrl).indexOf('blob:') === 0){
+      try{ URL.revokeObjectURL(d.previewUrl); }catch(e){}
+    }
+  }
+
+  /* ---------- Header kartu Gallery ---------- */
+  window.picHeaderHtml = function(x){
+    const name = String(x.name || '');
+    const teamPath = String(x.team_photo || '');
+    const picPath = String(x.pic_photo || '');
+    const teamUrl = knownUrl(teamPath);
+    const picUrl = knownUrl(picPath);
+
+    let bgLayer = '';
+    if(teamPath){
+      const bgStyle = teamUrl ? (' style="background-image:' + esc(bgCss(teamUrl)) + '"') : '';
+      bgLayer = '<div class="g-team-bg" data-bg-path="' + esc(teamPath) + '"' + bgStyle + '></div>';
+    }
+
+    let bgTools = '';
+    if(teamPath){
+      bgTools = '<div class="g-bg-tools">' +
+          '<button type="button" class="g-bg-btn" data-ph-choose="team" data-slc="' + esc(name) + '" title="Ganti foto latar header (Foto Tim Region)">&#128247; Ganti Foto Tim Region</button>' +
+          '<button type="button" class="g-bg-btn mini" data-bg-view="' + esc(name) + '" title="Perbesar Foto Tim Region">Lihat</button>' +
+          '<button type="button" class="g-bg-btn mini" data-ph-del="team" data-slc="' + esc(name) + '" title="Hapus Foto Tim Region &amp; kembali ke latar hijau">Hapus</button>' +
+        '</div>';
+    } else {
+      bgTools = '<div class="g-bg-tools">' +
+          '<button type="button" class="g-bg-btn solid" data-ph-choose="team" data-slc="' + esc(name) + '" title="Ganti background hijau header dengan foto tim region">&#128247; Upload Foto Tim Region</button>' +
+        '</div>';
+    }
+
+    let picInner;
+    if(picUrl){
+      picInner = '<img src="' + esc(picUrl) + '" alt="Foto PIC SLC ' + esc(name) + '" />';
+    } else if(picPath){
+      picInner = '<div class="g-pic-ico">&#8987;</div><div class="g-pic-sub">Memuat foto...</div>';
+    } else {
+      picInner = '<div class="g-pic-ico">+</div><div class="g-pic-txt">Foto PIC</div><div class="g-pic-sub">Klik upload</div>';
+    }
+
+    const locLine = esc(x.city || '') + ((x.city && x.province) ? ', ' : '') + esc(x.province || '');
+    return bgLayer +
+      '<div class="g-banner-left">' +
+        '<div><span class="g-region">' + esc(x.region || '-') + '</span></div>' +
+        '<div class="g-banner-names">' +
+          '<div class="g-name">SLC ' + esc(name) + '</div>' +
+          '<div class="g-loc">' + locLine + '</div>' +
+        '</div>' +
+        bgTools +
+      '</div>' +
+      '<div class="g-pic-wrap">' +
+        '<div class="g-pic-box' + (picPath ? ' has-photo' : '') + '" data-ph-box="pic" data-slc="' + esc(name) + '" data-ph-path="' + esc(picPath) + '" data-ph-cap="Foto PIC — SLC ' + esc(name) + (x.pic ? ' (' + esc(x.pic) + ')' : '') + '" title="' + (picPath ? 'Klik untuk memperbesar Foto PIC' : 'Klik untuk upload Foto PIC') + '">' + picInner + '</div>' +
+        '<div class="g-pic-btns">' +
+          '<button type="button" class="g-pic-btn" data-ph-choose="pic" data-slc="' + esc(name) + '">' + (picPath ? 'Ganti' : 'Upload') + '</button>' +
+          (picPath ? '<button type="button" class="g-pic-btn del" data-ph-del="pic" data-slc="' + esc(name) + '" title="Hapus Foto PIC">&#10005;</button>' : '') +
+        '</div>' +
+      '</div>';
+  };
+
+  window.picAfterGalleryRender = function(){
+    // Hydrate latar Foto Tim Region yang signed URL-nya belum ada di cache
+    document.querySelectorAll('#galleryGrid .g-team-bg[data-bg-path]').forEach(layer=>{
+      const path = layer.getAttribute('data-bg-path');
+      if(!path || layer.style.backgroundImage) return;
+      sgSignUrl(path).then(u=>{
+        if(!u || !layer.isConnected || layer.getAttribute('data-bg-path') !== path) return;
+        layer.style.backgroundImage = bgCss(u);
+      }).catch(()=>{});
+    });
+    // Hydrate foto PIC yang belum termuat
+    document.querySelectorAll('#galleryGrid .g-pic-box[data-ph-path]').forEach(box=>{
+      const path = box.getAttribute('data-ph-path');
+      if(!path || box.querySelector('img')) return;
+      sgSignUrl(path).then(u=>{
+        if(!u || !box.isConnected || box.getAttribute('data-ph-path') !== path) return;
+        if(box.querySelector('img')) return;
+        box.innerHTML = '<img src="' + esc(u) + '" alt="Foto PIC" />';
+      }).catch(()=>{});
+    });
+    // Tandai banner yang memakai foto tim region (untuk bayangan teks)
+    document.querySelectorAll('#galleryGrid .g-banner').forEach(b=>{
+      b.classList.toggle('has-team-bg', !!b.querySelector('.g-team-bg'));
+    });
+  };
+
+  function openTeamLightbox(name){
+    const s = SLC_DATA.find(x=>x.name === name);
+    const path = s ? String(s.team_photo || '') : '';
+    if(!path) return;
+    const cap = 'Foto Tim Region — SLC ' + name;
+    const known = knownUrl(path);
+    if(known){ if(typeof sgOpenLightbox === 'function') sgOpenLightbox(known, cap); return; }
+    sgSignUrl(path).then(u=>{ if(u && typeof sgOpenLightbox === 'function') sgOpenLightbox(u, cap); }).catch(()=>{});
+  }
+
+  /* ---------- Editor dua foto di Edit Tracker > Profil & Skor ---------- */
+  function edBoxHtml(kind, s){
+    const name = s.name;
+    const def = SLOT_DEF[kind];
+    const d = photoDrafts[dKey(kind, name)];
+    const path = String(s[def.field] || '');
+    const removing = !!(d && d.remove);
+    let previewSrc = '';
+    if(d && d.file && d.previewUrl) previewSrc = d.previewUrl;
+    else if(!removing && path) previewSrc = knownUrl(path);
+
+    let thumbInner;
+    if(previewSrc){
+      thumbInner = '<img src="' + esc(previewSrc) + '" alt="' + esc(def.label) + '" />';
+    } else if(path && !removing){
+      thumbInner = '<span data-ph-ed-sign="' + esc(path) + '">Memuat foto...</span>';
+      setTimeout(hydrateEditorThumbs, 0);
+    } else {
+      thumbInner = '<span>Belum ada<br>' + esc(def.label) + '</span>';
+    }
+
+    let badge = '';
+    if(d && d.dirty){
+      badge = '<span class="ph-ed-badge warn">' + (d.file ? 'Foto baru belum disimpan — klik Simpan Perubahan' : 'Foto ditandai dihapus — klik Simpan Perubahan') + '</span>';
+    }
+    if(d && d.error){
+      badge += '<span class="ph-ed-badge err">' + esc(d.error) + '</span>';
+    }
+
+    const inputId = 'phEdFile_' + kind;
+    return '<div class="pic-ed-box" data-ph-ed-box="' + kind + '">' +
+      '<div class="pic-ed-thumb' + (def.landscape ? ' landscape' : '') + '">' + thumbInner + '</div>' +
+      '<div class="pic-ed-info">' +
+        '<div class="pic-ed-title">' + esc(def.edTitle) + ' — SLC ' + esc(name) + '</div>' +
+        '<p class="pic-ed-sub">' + esc(def.hint) + ' Klik <b>Simpan Perubahan</b> setelah memilih foto.</p>' +
+        '<div class="pic-ed-actions">' +
+          '<label class="btn btn-soft btn-sm pic-ed-file-lbl" for="' + inputId + '">Pilih ' + esc(def.label) + '</label>' +
+          '<input type="file" id="' + inputId + '" accept="image/*" style="display:none" data-ph-ed-file="' + kind + '" data-slc="' + esc(name) + '" />' +
+          ((path && !removing) || (d && d.file) ? '<button type="button" class="btn btn-danger-soft btn-sm" data-ph-ed-remove="' + kind + '" data-slc="' + esc(name) + '">Hapus Foto</button>' : '') +
+          badge +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function hydrateEditorThumbs(){
+    document.querySelectorAll('#phEdGrid [data-ph-ed-sign]').forEach(holder=>{
+      const path = holder.getAttribute('data-ph-ed-sign');
+      if(!path) return;
+      sgSignUrl(path).then(u=>{
+        if(u && holder.isConnected) holder.parentElement.innerHTML = '<img src="' + esc(u) + '" alt="Preview Foto" />';
+      }).catch(()=>{});
+    });
+  }
+
+  function refreshEditorPhotoGrid(){
+    const grid = document.getElementById('phEdGrid');
+    if(!grid) return;
+    const s = (typeof getEditSlc === 'function') ? getEditSlc() : null;
+    if(!s) return;
+    grid.innerHTML = KINDS.map(k=>edBoxHtml(k, s)).join('');
+  }
+
+  window.picEditorBoxHtml = function(s){
+    return '<div class="ph-ed-grid" id="phEdGrid">' + KINDS.map(k=>edBoxHtml(k, s)).join('') + '</div>';
+  };
+
+  window.picHasDirtyDraft = function(name){
+    return KINDS.some(kind=>{
+      const d = photoDrafts[dKey(kind, name)];
+      return !!(d && d.dirty);
+    });
+  };
+
+  window.picSaveProfileWithPhoto = async function(s){
+    const name = s.name;
+    const pending = KINDS.map(kind=>({kind, d: photoDrafts[dKey(kind, name)]})).filter(it=>it.d && it.d.dirty);
+    if(!pending.length) return;
+
+    const btn = document.getElementById('btnSaveEdit');
+    if(btn) btn.disabled = true;
+    showSaveBanner('saving', name);
+    try{
+      const headers = await sgAuthHeaders();
+      if(!headers){
+        const msg = 'Sesi login Supabase tidak aktif. Login dulu di Landing Page lalu ulangi Simpan Perubahan.';
+        pending.forEach(it=>{ it.d.error = msg; });
+        showSaveBanner('local-only', name, {error: msg});
+        refreshEditorPhotoGrid();
+        return;
+      }
+
+      const oldToDelete = [];
+      const uploadedNew = [];
+      for(const it of pending){
+        const kind = it.kind, d = it.d, def = SLOT_DEF[kind];
+        let curPath = String(s[def.field] || '');
+        if(d.file){
+          const packed = await sgCompressImage(d.file);
+          const candidate = slotFolder(kind, name) + 'photo-' + Date.now() + '-' + kind + '.' + packed.ext;
+          await sgStorageUpload(candidate, packed.blob, packed.contentType, headers);
+          if(curPath) oldToDelete.push(curPath);
+          curPath = candidate;
+          uploadedNew.push(curPath);
+        } else if(d.remove){
+          if(curPath) oldToDelete.push(curPath);
+          curPath = '';
+        }
+        s[def.field] = curPath;
+      }
+
+      editDirtySlcs.delete(s.name);
+      savingSlcs.add(s.name);
+      saveSeq++;
+      persistData();
+      updateStorageBadge();
+
+      const res = await saveDirtyToCloud();
+      if(res && res.ok && res.cloud){
+        for(const it of pending){
+          revokeDraftPreview(it.d);
+          delete photoDrafts[dKey(it.kind, name)];
+        }
+        for(const p of oldToDelete){
+          if(p && uploadedNew.indexOf(p) === -1) await sgStorageRemove(p, headers);
+        }
+        showSaveBanner('cloud-ok', name, res);
+        renderEditSubPills();
+        if(editSection === 'profile' && getEditSlc() && getEditSlc().name === name) renderEditContent();
+        if(document.getElementById('galleryGrid')) renderGallery(getFiltered());
+      } else {
+        const msg = (res && res.error) ? ('Gagal sinkron tabel: ' + res.error) : 'Foto terupload tapi data tabel belum masuk Supabase. Coba Simpan lagi.';
+        pending.forEach(it=>{ it.d.error = msg; });
+        showSaveBanner('local-only', name, res || {error: msg});
+        refreshEditorPhotoGrid();
+      }
+    }catch(err){
+      const msg = (err && err.message) ? err.message : String(err);
+      pending.forEach(it=>{ it.d.error = 'Gagal upload foto: ' + msg; });
+      showSaveBanner('local-only', name, {error: msg});
+      refreshEditorPhotoGrid();
+    }finally{
+      savingSlcs.delete(s.name);
+      saveSeq++;
+      if(btn) btn.disabled = false;
+      updateStorageBadge();
+    }
+  };
+
+  /* ---------- Upload / hapus langsung dari kartu Gallery ---------- */
+  function startChoose(kind, name){
+    if(busyMap[dKey(kind, name)]) return;
+    cardTarget = {kind: kind, name: name};
+    cardInput.value = '';
+    cardInput.click();
+  }
+
+  async function directUpload(kind, name, file){
+    if(!SLOT_DEF[kind] || busyMap[dKey(kind, name)]) return;
+    const label = SLOT_DEF[kind].label;
+    busyMap[dKey(kind, name)] = true;
+    showToast('Mengupload ' + label + ' SLC ' + name + '...');
+    try{
+      const headers = await sgAuthHeaders();
+      if(!headers){
+        showToast('Sesi login tidak aktif. Silakan login di Landing Page dulu, lalu ulangi upload foto.', 'err');
+        return;
+      }
+      const packed = await sgCompressImage(file);
+      const path = slotFolder(kind, name) + 'photo-' + Date.now() + '-' + kind + '.' + packed.ext;
+      await sgStorageUpload(path, packed.blob, packed.contentType, headers);
+
+      const cur = SLC_DATA.find(x=>x.name === name);
+      if(!cur){
+        await sgStorageRemove(path, headers);
+        showToast('Data SLC tidak ditemukan — upload dibatalkan.', 'err');
+        return;
+      }
+      const field = SLOT_DEF[kind].field;
+      const oldPath = String(cur[field] || '');
+      cur[field] = path;
+      editDirtySlcs.delete(name);
+      persistData();
+
+      const res = await saveDirtyToCloud();
+      await sgSignUrl(path); // panaskan cache signed URL agar langsung tampil
+
+      if(res && res.ok && res.cloud){
+        if(oldPath && oldPath !== path) await sgStorageRemove(oldPath, headers);
+        showToast(label + ' SLC ' + name + ' berhasil disimpan ke Supabase.', 'ok');
+      } else {
+        showToast('Foto terupload, tetapi data profil belum tersinkron ke Supabase (' + ((res && res.error) || 'mode lokal') + '). Coba lagi dari Edit Tracker.', 'err');
+      }
+    }catch(err){
+      showToast('Gagal upload ' + label + ': ' + ((err && err.message) || err), 'err');
+    }finally{
+      busyMap[dKey(kind, name)] = false;
+      if(document.getElementById('galleryGrid')) renderGallery(getFiltered());
+    }
+  }
+
+  async function directRemove(kind, name){
+    if(!SLOT_DEF[kind] || busyMap[dKey(kind, name)]) return;
+    const cur = SLC_DATA.find(x=>x.name === name);
+    const field = SLOT_DEF[kind].field;
+    if(!cur || !cur[field]) return;
+    const label = SLOT_DEF[kind].label;
+    const extra = kind === 'team' ? '\n(Header kartu akan kembali ke warna hijau bawaan.)' : '';
+    if(!window.confirm('Hapus ' + label + ' SLC ' + name + ' dari Storage?' + extra + '\n(Data profil dan foto lainnya tidak ikut dihapus.)')) return;
+    busyMap[dKey(kind, name)] = true;
+    showToast('Menghapus ' + label + ' SLC ' + name + '...');
+    try{
+      const headers = await sgAuthHeaders();
+      if(!headers){
+        showToast('Sesi login tidak aktif. Silakan login di Landing Page dulu.', 'err');
+        return;
+      }
+      const oldPath = String(cur[field] || '');
+      cur[field] = '';
+      editDirtySlcs.delete(name);
+      persistData();
+      const res = await saveDirtyToCloud();
+      if(res && res.ok && res.cloud){
+        if(oldPath) await sgStorageRemove(oldPath, headers);
+        showToast(label + ' SLC ' + name + ' sudah dihapus.', 'ok');
+      } else {
+        showToast('Perubahan tersimpan lokal, tetapi sinkron ke Supabase gagal: ' + ((res && res.error) || 'mode lokal'), 'err');
+      }
+    }catch(err){
+      showToast('Gagal menghapus foto: ' + ((err && err.message) || err), 'err');
+    }finally{
+      busyMap[dKey(kind, name)] = false;
+      if(document.getElementById('galleryGrid')) renderGallery(getFiltered());
+    }
+  }
+
+  /* ---------- Event delegation ---------- */
+  document.addEventListener('click', function(e){
+    const t = e.target;
+    if(!t || !t.closest) return;
+
+    const chooseBtn = t.closest('[data-ph-choose]');
+    if(chooseBtn){
+      e.preventDefault(); e.stopPropagation();
+      startChoose(chooseBtn.getAttribute('data-ph-choose'), chooseBtn.getAttribute('data-slc'));
+      return;
+    }
+    const delBtn = t.closest('[data-ph-del]');
+    if(delBtn){
+      e.preventDefault(); e.stopPropagation();
+      directRemove(delBtn.getAttribute('data-ph-del'), delBtn.getAttribute('data-slc'));
+      return;
+    }
+    const viewBg = t.closest('[data-bg-view]');
+    if(viewBg){
+      e.preventDefault(); e.stopPropagation();
+      openTeamLightbox(viewBg.getAttribute('data-bg-view'));
+      return;
+    }
+    const box = t.closest('[data-ph-box]');
+    if(box){
+      e.preventDefault();
+      const kind = box.getAttribute('data-ph-box');
+      const name = box.getAttribute('data-slc');
+      const path = box.getAttribute('data-ph-path');
+      if(!path){ startChoose(kind, name); return; }
+      const img = box.querySelector('img');
+      const go = (u)=>{ if(u && typeof sgOpenLightbox === 'function') sgOpenLightbox(u, box.getAttribute('data-ph-cap') || SLOT_DEF[kind].label); };
+      if(img && img.src){ go(img.src); return; }
+      const known = knownUrl(path);
+      if(known){ go(known); return; }
+      sgSignUrl(path).then(go).catch(()=>{});
+      return;
+    }
+    const edRemove = t.closest('[data-ph-ed-remove]');
+    if(edRemove){
+      e.preventDefault();
+      const kind = edRemove.getAttribute('data-ph-ed-remove');
+      const name = edRemove.getAttribute('data-slc');
+      revokeDraftPreview(photoDrafts[dKey(kind, name)]);
+      photoDrafts[dKey(kind, name)] = {file:null, remove:true, previewUrl:null, dirty:true, error:null};
+      if(typeof markEditDirty === 'function') markEditDirty();
+      refreshEditorPhotoGrid();
+      return;
+    }
+  });
+
+  cardInput.addEventListener('change', function(){
+    const f = cardInput.files && cardInput.files[0];
+    const target = cardTarget;
+    cardInput.value = '';
+    if(!f || !target) return;
+    if(!isImageFile(f)){
+      showToast('File yang dipilih harus berupa gambar (JPG, PNG, WEBP, dll).', 'err');
+      return;
+    }
+    directUpload(target.kind, target.name, f);
+  });
+
+  document.addEventListener('change', function(e){
+    const t = e.target;
+    if(!t || !t.matches || !t.matches('input[data-ph-ed-file]')) return;
+    const kind = t.getAttribute('data-ph-ed-file');
+    const name = t.getAttribute('data-slc');
+    const f = t.files && t.files[0];
+    if(!f) return;
+    if(!isImageFile(f)){
+      t.value = '';
+      showToast('File yang dipilih harus berupa gambar (JPG, PNG, WEBP, dll).', 'err');
+      return;
+    }
+    revokeDraftPreview(photoDrafts[dKey(kind, name)]);
+    photoDrafts[dKey(kind, name)] = {file:f, remove:false, previewUrl:URL.createObjectURL(f), dirty:true, error:null};
+    if(typeof markEditDirty === 'function') markEditDirty();
+    refreshEditorPhotoGrid();
+  });
+
+  // Bersihkan draft foto bila SLC di-reset
+  const resetBtn = document.getElementById('btnResetSlc');
+  if(resetBtn){
+    resetBtn.addEventListener('click', function(){
+      const s = (typeof getEditSlc === 'function') ? getEditSlc() : null;
+      if(s){
+        KINDS.forEach(kind=>{
+          revokeDraftPreview(photoDrafts[dKey(kind, s.name)]);
+          delete photoDrafts[dKey(kind, s.name)];
+        });
+      }
+      setTimeout(refreshEditorPhotoGrid, 50);
+    });
+  }
+
+  window.__picDebug = function(){
+    const out = {};
+    Object.keys(photoDrafts).forEach(k=>{
+      const [kind, ...rest] = k.split('|');
+      const name = rest.join('|');
+      if(!out[name]) out[name] = {};
+      out[name][kind] = {dirty:photoDrafts[k].dirty, hasFile:!!photoDrafts[k].file, remove:!!photoDrafts[k].remove};
+    });
+    return out;
+  };
 })();
 </script>
+
 </body>
 </html>
