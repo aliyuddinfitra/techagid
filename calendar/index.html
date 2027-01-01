@@ -3,6 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Satu login terpusat di Landing Page: belum login -> langsung ke halaman login Landing -->
+  <script>
+  (function(){
+    var ok = false;
+    try {
+      var flag = JSON.parse(localStorage.getItem('techag_auth') || 'null');
+      if (flag && flag.expires_at && flag.expires_at * 1000 > Date.now()) ok = true;
+      var tok = JSON.parse(localStorage.getItem('sb-dbxprxubmacicwenjtzg-auth-token') || 'null');
+      if (tok && tok.access_token && (!tok.expires_at || tok.expires_at * 1000 > Date.now())) ok = true;
+    } catch(e) {}
+    if (!ok) location.replace('../index.html?next=calendar%2Findex.html#login');
+  })();
+  </script>
 <title>Technical Agronomy Event Schedule Dashboard</title>
   <script defer src="../i18n.js"></script>
   <link rel="icon" type="image/png" href="../TechAg_logo.png">
@@ -756,27 +769,7 @@
   .tp-lead-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid #e2e8f0; border-radius:8px; padding:5px 9px; font-size:0.74rem; cursor:pointer; background:#fff; margin:0 6px 6px 0; }
   .tp-lb-nav { background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.35); border-radius:8px; padding:8px 14px; font-size:1.2rem; cursor:pointer; }
   .tp-lb-nav:hover { background:rgba(255,255,255,0.26); }
-  /* Authentication gate */
-  body.auth-locked > .container { display:none !important; }
-  #auth-overlay { position:fixed; inset:0; z-index:99999; background:linear-gradient(155deg,#003875 0%,#004896 55%,#0f172a 100%); display:flex; align-items:center; justify-content:center; padding:20px; overflow-y:auto; }
-  .auth-card { position:relative; z-index:1; width:100%; max-width:430px; background:#fff; border-radius:16px; padding:28px 30px; box-shadow:0 24px 64px rgba(0,0,0,0.36); }
-  .auth-brand { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:16px; }
-  .auth-brand img { max-height:40px; max-width:110px; object-fit:contain; }
-  .auth-title { font-size:1.25rem; font-weight:800; color:#003875; text-align:center; margin:0 0 6px; }
-  .auth-sub { font-size:0.82rem; color:#475569; text-align:center; margin:0 0 20px; line-height:1.45; }
-  .auth-field { margin-bottom:13px; }
-  .auth-field label { display:block; font-size:0.76rem; font-weight:700; color:#334155; margin-bottom:5px; }
-  .auth-field input { width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.9rem; outline:none; }
-  .auth-field input:focus { border-color:#004896; box-shadow:0 0 0 3px rgba(0,72,150,0.12); }
-  .auth-btn { width:100%; padding:11px 14px; border:none; border-radius:8px; background:#004896; color:#fff; font-size:0.9rem; font-weight:700; cursor:pointer; }
-  .auth-btn:hover { background:#003875; }
-  .auth-btn:disabled { opacity:0.6; cursor:wait; }
-  .auth-switch { text-align:center; font-size:0.8rem; color:#475569; margin-top:16px; }
-  .auth-switch a { color:#004896; font-weight:700; cursor:pointer; text-decoration:underline; }
-  .auth-msg { margin-top:12px; font-size:0.8rem; line-height:1.45; border-radius:8px; padding:9px 11px; display:none; }
-  .auth-msg.err { display:block; background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
-  .auth-msg.ok { display:block; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
-  .auth-note { margin-top:16px; padding-top:13px; border-top:1px solid #e2e8f0; font-size:0.72rem; color:#64748b; text-align:center; line-height:1.45; }
+  /* User badge (login terpusat di Landing Page) */
   .auth-user-badge { display:none; align-items:center; gap:8px; font-size:0.72rem; color:#334155; background:#f8fafc; border:1px solid #dbe3ef; border-radius:8px; padding:5px 9px; }
   .auth-user-badge button { border:none; background:#fee2e2; color:#991b1b; font-weight:700; font-size:0.7rem; padding:4px 8px; border-radius:6px; cursor:pointer; }
 .logo-petani{height:34px;width:auto}
@@ -784,36 +777,7 @@
 @media(max-width:600px){.logo-petani{height:28px}}
 </style>
 </head>
-<body class="auth-locked">
-<div id="auth-overlay">
-  <!-- Optional login background slideshow: put login-bg-1.jpg, login-bg-2.jpg, ... in the same folder as index.html -->
-  <img id="auth-bg-photo" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:none; opacity:1; pointer-events:none;" />
-  <div id="auth-bg-shade" style="position:absolute; inset:0; background:linear-gradient(155deg,rgba(0,56,117,0.68) 0%,rgba(0,72,150,0.55) 55%,rgba(15,23,42,0.78) 100%); display:none; pointer-events:none;"></div>
-  <div class="auth-card">
-    <div class="auth-brand">
-      <img src="Syngenta_logo.png" alt="Syngenta" />
-      <span class="brand-divider"></span>
-      <img src="TechAg_logo.png" alt="TechAg" />
-      <span class="brand-divider" aria-hidden="true"></span>
-      <img src="../PetaniMaju_logo.png" alt="Petani Maju" class="logo-petani" />
-    </div>
-    <h2 class="auth-title" id="auth-title">Event Calendar Tech Ag Dashboard</h2>
-    <p class="auth-sub" id="auth-sub">Please sign in to view the 2027 Event Calendar and TechAg Plan Schedule.</p>
-    <form id="auth-form" onsubmit="handleAuthSubmit(event)">
-      <div class="auth-field">
-        <label for="auth-email">Email</label>
-        <input type="email" id="auth-email" autocomplete="email" required placeholder="name@company.com" />
-      </div>
-      <div class="auth-field">
-        <label for="auth-password">Password</label>
-        <input type="password" id="auth-password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters" />
-      </div>
-      <button type="submit" class="auth-btn" id="auth-submit-btn">Sign In</button>
-    </form>
-    <div class="auth-msg" id="auth-msg"></div>
-    <div class="auth-note">Access is by invitation only. Please contact your administrator if you need an account.</div>
-  </div>
-</div>
+<body>
 <div class="container">
   <div class="ppt-exit-bar">
     <span><strong>Capture View:</strong> Capture layout ready for screenshot or Print-to-PDF.</span>
@@ -1048,7 +1012,6 @@
       </div>
       <div id="overview-calendar-conflicts" style="margin-bottom:10px;"></div>
       <div id="overview-calendar-grid" style="display:grid; grid-template-columns:repeat(3, minmax(280px, 1fr)); gap:14px;"></div>
-      <div style="margin-top:10px; font-size:0.72rem; color:#64748b;">Holiday/cuti bersama list is based on a 2027 reference schedule and can be adjusted in the <code>HOLIDAYS_2027</code> data in this file.</div>
     </div>
   </div>
 
@@ -1085,7 +1048,7 @@
   <div id="tab-calendar" class="tab-panel">
     <div class="card" style="margin-bottom: 18px;">
       <div class="card-title">Simple 2027 Calendar — All Regions (Jan–Dec)</div>
-      <div class="card-sub">Compact monthly matrix by region. Click any event chip to edit or update its details.</div>
+      <div class="card-sub">Compact monthly matrix by region.</div>
       <div class="table-wrap" id="calendar-matrix-container"></div>
     </div>
     <div class="card-title" style="margin: 6px 0 12px; font-size:1.05rem;">Regional Activity Summary Cards (All 9 Regions)</div>
@@ -1097,7 +1060,7 @@
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:12px;">
         <div>
           <div class="card-title">Timeline Segment</div>
-          <div class="card-sub">Segment timeline view. Enable <strong>Edit mode</strong> to revise rows and save them to Supabase (shared for logged-in users).</div>
+          <div class="card-sub">Segment timeline view by crop program segment.</div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
           <div class="filter-group" style="min-width:220px;">
@@ -1229,7 +1192,7 @@
       </div>
     </div>
 
-    <div id="tp-sync-banner" style="margin-bottom:12px;"></div>
+    
     <div id="tp-rule-banner" style="margin-bottom:14px;"></div>
 
     <div class="tp-two-col" style="margin-bottom:14px;">
@@ -1337,11 +1300,11 @@
     </div>
 
     <div id="tp-storage-banner" style="margin-bottom:12px;"></div>
-    <div id="tp-storage-usage" style="margin-bottom:12px;"></div>
+    
 
     <div class="card" id="tp-doc-upload-card" style="margin-bottom:14px;">
       <div class="card-title">Upload Activity Documentation</div>
-      <div class="card-sub">Upload photos / field reports to monitor activities done by team members &mdash; linked to a schedule plan or as a standalone activity. Files are stored in Supabase Storage so everyone can view them.</div>
+      <div class="card-sub">Upload photos / field reports linked to a schedule plan or as a standalone activity.</div>
       <div id="tp-doc-author-hint" style="font-size:0.8rem; color:#334155; background:#f1f5f9; border-radius:8px; padding:7px 10px; margin-bottom:10px;"></div>
       <div id="tp-doc-quota-hint" style="margin-bottom:10px;"></div>
       <div class="tp-doc-form-grid">
@@ -1420,7 +1383,7 @@
 
     <div class="card" style="margin-top:14px; margin-bottom:0;">
       <div class="card-title">TechAg Overview &amp; Team Monitoring</div>
-      <div class="card-sub">Dedicated overview at the bottom of TechAg Plan Schedule &mdash; completely separate from Overview Calendar Events. Shows TechAg plans, Done Lists, and field documentation only.</div>
+      <div class="card-sub">Summary of TechAg plans, Done Lists, and field documentation.</div>
 
       <div class="tp-controls-grid" style="margin-top:10px; margin-bottom:14px;">
         <div class="filter-group">
@@ -2651,7 +2614,6 @@ function tsRenderEditableWeekTable(segment, cfg, rows) {
     </tr>`;
   });
   html += `</tbody></table></div>`;
-  html += `<div style="margin-top:8px; font-size:0.76rem; color:#64748b;">${cfg.sourceNote}</div>`;
   return html;
 }
 function tsRenderEditableRiceTable(rows) {
@@ -2746,7 +2708,6 @@ function renderTimelineSegment() {
       </tr>`;
     });
     html += `</tbody></table></div>`;
-    html += `<div style="margin-top:8px; font-size:0.76rem; color:#64748b;">${cfg.sourceNote}</div>`;
     return html;
   };
 
@@ -2754,7 +2715,7 @@ function renderTimelineSegment() {
     const WEEK_TIMELINES = {
       TR: {
         title: "Timeline TR Segment",
-        sourceNote: 'Source: Excel sheet "Timeline TR" (TR Segment 2026-2027). Editable and synced to Supabase when saved.',
+        sourceNote: '',
         monthGroups: [
           { label: "OCTOBER 2026",  span: 4 },
           { label: "NOVEMBER 2026", span: 3 },
@@ -2768,7 +2729,7 @@ function renderTimelineSegment() {
       },
       HTR: {
         title: "Timeline HTR Segment",
-        sourceNote: 'Source: Excel sheet "Timeline HTR" (HTR Segment 2026-2027). Editable and synced to Supabase when saved.',
+        sourceNote: '',
         monthGroups: [
           { label: "JUNE 2026",     span: 4 },
           { label: "JULY 2026",     span: 3 },
@@ -2782,7 +2743,7 @@ function renderTimelineSegment() {
       },
       TI: {
         title: "Timeline TI Segment",
-        sourceNote: 'Source: Excel sheet "Timeline TI" (TI Segment 2026-2027). *Note: Excel col L header also uses March 2027. Editable and synced to Supabase when saved.',
+        sourceNote: '',
         monthGroups: [
           { label: "DECEMBER 2026", span: 1 },
           { label: "FEBRUARY 2027", span: 3 },
@@ -2802,7 +2763,7 @@ function renderTimelineSegment() {
     if (WEEK_TIMELINES[segment]) {
       const cfg = WEEK_TIMELINES[segment];
       const rows = tsGetRows(segment, "timeline").map(x => x.payload || {});
-      noteEl.innerHTML = `<strong>${cfg.title}</strong> (source: Excel "Timeline_TR_Segment_2026_2027.xlsx"). ${editMode ? '<span style="color:#0f766e;font-weight:700;">Edit mode ON</span>' : ''}`;
+      noteEl.innerHTML = `<strong>${cfg.title}</strong> ${editMode ? '<span style="color:#0f766e;font-weight:700;">Edit mode ON</span>' : ''}`;
       contentEl.innerHTML = editMode ? tsRenderEditableWeekTable(segment, cfg, tsGetRows(segment, "timeline")) : renderWeekTimeline({ ...cfg, rows });
       return;
     }
@@ -2813,13 +2774,13 @@ function renderTimelineSegment() {
         noteEl.innerHTML = `<strong>Timeline ${segment} Segment — Editor</strong> ${editMode ? '<span style="color:#0f766e;font-weight:700;">Edit mode ON</span>' : ''}`;
         const rows = tsGetRows(segment, "timeline");
         if (!rows.length) {
-          contentEl.innerHTML = `<div style="padding:14px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; margin-bottom:10px;">No rows yet for ${segment}. Click "+ Add Row" to start (rows will use weekly columns like TR).</div>` + tsRenderEditableWeekTable(segment, { monthGroups: WEEK_TIMELINES.TR.monthGroups, weekLabels: WEEK_TIMELINES.TR.weekLabels, sourceNote: "Custom segment rows." }, rows);
+          contentEl.innerHTML = `<div style="padding:14px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; margin-bottom:10px;">No rows yet for ${segment}. Click "+ Add Row" to start (rows will use weekly columns like TR).</div>` + tsRenderEditableWeekTable(segment, { monthGroups: WEEK_TIMELINES.TR.monthGroups, weekLabels: WEEK_TIMELINES.TR.weekLabels, sourceNote: "" }, rows);
         } else {
-          contentEl.innerHTML = tsRenderEditableWeekTable(segment, { monthGroups: WEEK_TIMELINES.TR.monthGroups, weekLabels: WEEK_TIMELINES.TR.weekLabels, sourceNote: "Custom segment rows." }, rows);
+          contentEl.innerHTML = tsRenderEditableWeekTable(segment, { monthGroups: WEEK_TIMELINES.TR.monthGroups, weekLabels: WEEK_TIMELINES.TR.weekLabels, sourceNote: "" }, rows);
         }
         return;
       }
-      noteEl.innerHTML = `<strong>Timeline Rice Segment</strong> (source: Excel sheet "Timeline Rice" — Timeline_TR_Segment_2026_2027.xlsx). ${editMode ? '<span style="color:#0f766e;font-weight:700;">Edit mode ON</span>' : ''}`;
+      noteEl.innerHTML = `<strong>Timeline Rice Segment</strong> ${editMode ? '<span style="color:#0f766e;font-weight:700;">Edit mode ON</span>' : ''}`;
       if (editMode) { contentEl.innerHTML = tsRenderEditableRiceTable(tsGetRows("Rice", "timeline")); return; }
       const months = ["Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr"];
       const yearGroups = [
@@ -2893,7 +2854,6 @@ function renderTimelineSegment() {
         </tr>`;
       });
       html += `</tbody></table></div>`;
-      html += `<div style="margin-top:8px; font-size:0.76rem; color:#64748b;">Source: Excel sheet "Timeline Rice" (Timeline_TR_Segment_2026_2027.xlsx). Planting windows shown by month as in source.</div>`;
       contentEl.innerHTML = html;
       return;
     }
@@ -2915,7 +2875,7 @@ function renderTimelineSegment() {
     return;
   }
   if (segment === "Rice" && !pRows.length) {
-    noteEl.innerHTML = `<strong>Rice Planting Windows</strong> are shown in the monthly <strong>Timeline</strong> view (source: Excel "Timeline Rice").`;
+    noteEl.innerHTML = `<strong>Rice Planting Windows</strong> are shown in the monthly <strong>Timeline</strong> view.`;
     contentEl.innerHTML = `
       <div style="padding:18px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:#475569;">
         <strong>Rice planting schedule is available in Timeline view.</strong><br>
@@ -2933,7 +2893,7 @@ function renderTimelineSegment() {
     return;
   }
 
-  noteEl.innerHTML = `<strong>Planting Windows - ${segment} Segment</strong> (synced via Supabase when saved).`;
+  noteEl.innerHTML = `<strong>Planting Windows - ${segment} Segment</strong>`;
   let html = `<div class="table-wrap"><table class="std-table">
     <thead>
       <tr>
@@ -4354,14 +4314,7 @@ async function checkTechAgStorage() {
 function renderTpStorageBanner(state) {
   const el = document.getElementById("tp-storage-banner");
   if (!el) return;
-  if (!state) {
-    el.innerHTML = `<div style="padding:8px 12px; border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; color:#166534; font-size:0.78rem; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-      <span><strong>Photo &amp; File Storage Connected:</strong> uploaded documentation photos are stored in Supabase Storage (bucket: <code>techag-docs</code>) and viewable by all visitors.</span>
-      <button class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:0.7rem;" onclick="checkTechAgStorage()">Check Sync</button>
-    </div>`;
-    return;
-  }
-  if (state === "nosb") {
+  if (!state) { el.innerHTML = ""; return; } if (state === "nosb") {
     el.innerHTML = `<div style="padding:8px 12px; border:1px solid #fde68a; background:#fffbeb; border-radius:8px; color:#92400e; font-size:0.8rem;">Supabase client is not configured. Documentation will only be saved in this browser.</div>`;
     return;
   }
@@ -4568,32 +4521,12 @@ function renderTpDocQuotaHint() {
       ` / ${TP_DAILY_PHOTO_LIMIT} photos &rarr; <strong>${leftAfterPending} photo slot(s) remaining</strong>`
     : `Enter or select your <strong>Name</strong> above to see remaining daily photo slots (max <strong>${TP_DAILY_PHOTO_LIMIT} photos/person/day</strong>).`;
   el.innerHTML = `<div style="padding:8px 12px; border:1px solid ${bd}; background:${bg}; border-radius:8px; color:${fg}; font-size:0.78rem; line-height:1.45;">
-    <div>${mainTxt}</div>
-    <div style="font-size:0.7rem; opacity:0.92; margin-top:2px;">Daily photo limit counts per person per Activity Date and combines this form with <strong>+ Add Photos</strong> on cards. PDF/files: max <strong>3 MB</strong> each, up to <strong>${TP_NONIMG_BATCH_LIMIT}</strong> per upload (max ${TP_NONIMG_CARD_LIMIT} per card).</div>
+    <div>${mainTxt}</div>
   </div>`;
 }
 function renderTpStorageUsage() {
   const el = document.getElementById("tp-storage-usage");
-  if (!el) return;
-  const st = tpGetDocStorageStats();
-  const pct = Math.min(100, Math.max(st.bytes > 0 ? 0.5 : 0, (st.mb / TP_FREE_STORAGE_MB) * 100));
-  const barColor = (st.mb / TP_FREE_STORAGE_MB) >= 0.8 ? "#dc2626" : ((st.mb / TP_FREE_STORAGE_MB) >= 0.5 ? "#d97706" : "#16a34a");
-  const refMatch = String(SUPABASE_URL || "").match(/https?:\/\/([^.]+)\./);
-  const dashUrl = refMatch ? ("https://supabase.com/dashboard/project/" + refMatch[1] + "/storage/buckets/" + TP_DOC_BUCKET) : "";
-  const nonImgTotal = st.pdfs + st.others;
-  el.innerHTML = `<div style="padding:8px 12px; border:1px solid #e2e8f0; background:#fff; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; font-size:0.76rem; color:#475569;">
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-      <span><strong>Storage used by TechAg docs:</strong> ~<strong>${st.mb.toFixed(2)} MB</strong> (${st.photos} photo(s), ${nonImgTotal} PDF/file(s) on ${TP_PLANS.filter(x => x.kind === "doc").length} report(s))</span>
-      <span style="display:inline-block; width:120px; height:7px; background:#e2e8f0; border-radius:99px; overflow:hidden;" title="Approximate share of Free 1 GB (1,024 MB) quota">
-        <span style="display:block; height:100%; width:${pct}%; background:${barColor};"></span>
-      </span>
-      <span style="color:#64748b;">Free quota ref: ~${TP_FREE_STORAGE_MB.toLocaleString("en-US")} MB</span>
-    </div>
-    <div style="font-size:0.72rem; color:#64748b;">
-      <span>Server hard cap: 10 MB/file &bull; UI limit: photos auto-compressed, PDF &le; 3 MB</span>
-      ${dashUrl ? ` &bull; <a href="${tpEsc(dashUrl)}" target="_blank" style="color:#1d4ed8; text-decoration:underline;">Exact usage in Supabase &nearr;</a>` : ""}
-    </div>
-  </div>`;
+  if (el) el.innerHTML = "";
 }
 
 /* ---------- File compression & preview ---------- */
@@ -5603,112 +5536,73 @@ function renderTechAgOverview() {
 }
 
 /* ============================================================
-   AUTHENTICATION GATE (Supabase Auth - email + password)
-   The entire dashboard, including the calendar, stays locked
-   until a valid Supabase Auth session exists.
+   AUTH — Satu login terpusat di Landing Page (../index.html)
+   Calendar tidak memiliki form login sendiri. Bila sesi Supabase
+   tidak ada atau kedaluwarsa, user diarahkan ke halaman login
+   Landing (../index.html#login) lalu dapat lanjut ke Calendar.
    ============================================================ */
-let AUTH_MODE = "signin";
 let AUTH_DASHBOARD_STARTED = false;
 let AUTH_CURRENT_USER = null;
+let AUTH_REDIRECTING = false;
 
-function authSetMessage(text, kind) {
-  const el = document.getElementById("auth-msg");
-  if (!el) return;
-  el.textContent = text || "";
-  el.className = "auth-msg" + (kind ? " " + kind : "");
+function redirectToLandingLogin() {
+  if (AUTH_REDIRECTING) return;
+  AUTH_REDIRECTING = true;
+  try { localStorage.removeItem("techag_auth"); } catch (e) {}
+  location.replace("../index.html?next=calendar%2Findex.html#login");
 }
-function setAuthMode(mode) {
-  AUTH_MODE = mode === "signup" ? "signup" : "signin";
-  const isUp = AUTH_MODE === "signup";
-  document.getElementById("auth-title").textContent = isUp ? "Create an Account" : "Sign in to Dashboard";
-  document.getElementById("auth-sub").textContent = isUp
-    ? "Create your account to access the 2027 Event Calendar and TechAg Plan Schedule."
-    : "Please sign in to view the 2027 Event Calendar and TechAg Plan Schedule.";
-  document.getElementById("auth-submit-btn").textContent = isUp ? "Create Account" : "Sign In";
-  document.getElementById("auth-password").setAttribute("autocomplete", isUp ? "new-password" : "current-password");
-  const switchEl = document.getElementById("auth-switch");
-  if (switchEl) {
-    switchEl.innerHTML = isUp
-      ? 'Already have an account? <a onclick="setAuthMode(\'signin\')">Sign In</a>'
-      : 'New here? <a onclick="setAuthMode(\'signup\')">Create an account</a>';
-  }
-  authSetMessage("", "");
-}
+
 function authLockDashboard() {
   AUTH_CURRENT_USER = null;
-  document.body.classList.add("auth-locked");
-  const ov = document.getElementById("auth-overlay");
-  if (ov) ov.style.display = "flex";
   const badge = document.getElementById("auth-user-badge");
   if (badge) badge.style.display = "none";
+  redirectToLandingLogin();
 }
+
 function authUnlockDashboard(session) {
   const user = session && session.user;
   if (!user) return;
+  AUTH_REDIRECTING = false;
   AUTH_CURRENT_USER = user;
   document.body.classList.remove("auth-locked");
-  const ov = document.getElementById("auth-overlay");
-  if (ov) ov.style.display = "none";
   const badge = document.getElementById("auth-user-badge");
   const emailEl = document.getElementById("auth-user-email");
   if (badge && emailEl) {
     emailEl.textContent = user.email || "Signed in";
     badge.style.display = "inline-flex";
   }
+  try {
+    localStorage.setItem("techag_auth", JSON.stringify({
+      email: user.email || "",
+      expires_at: session.expires_at || (Math.floor(Date.now() / 1000) + 3600)
+    }));
+  } catch (e) {}
   if (!AUTH_DASHBOARD_STARTED) {
     AUTH_DASHBOARD_STARTED = true;
     loadInitialData().then(() => {
       populateFilterOptions(); applyFilters(); renderTimelineSegment(); initTechAgPlanSchedule();
       if (typeof applyGlobalRolePermissions === "function") applyGlobalRolePermissions();
-    });
+    }).catch(function(err) { console.warn("Initial data load warning:", err); });
   }
 }
-async function handleAuthSubmit(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  const email = (document.getElementById("auth-email").value || "").trim();
-  const password = document.getElementById("auth-password").value || "";
-  const btn = document.getElementById("auth-submit-btn");
-  if (!email || !password) { authSetMessage("Please enter both email and password.", "err"); return; }
-  if (!sb) { authSetMessage("Supabase is not configured. Please contact your administrator.", "err"); return; }
-  btn.disabled = true;
-  authSetMessage("", "");
-  try {
-    if (AUTH_MODE === "signup") {
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) throw error;
-      if (data && data.session) {
-        authUnlockDashboard(data.session);
-      } else {
-        setAuthMode("signin");
-        document.getElementById("auth-email").value = email;
-        authSetMessage("Account created! Check your inbox to confirm your email (if enabled), then sign in.", "ok");
-      }
-    } else {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      if (data && data.session) authUnlockDashboard(data.session);
-      else authSetMessage("Sign-in succeeded but no session was returned. Please try again.", "err");
-    }
-  } catch (err) {
-    const msg = String(err && err.message || err || "Authentication failed.");
-    authSetMessage(/Invalid login credentials/i.test(msg) ? "Invalid email or password. Please contact your administrator if you need an account." : msg, "err");
-  } finally {
-    btn.disabled = false;
-  }
-}
+
 async function signOutDashboard() {
+  AUTH_REDIRECTING = true; // cegah handler onAuthStateChange melempar ke #login
   if (sb && sb.auth) {
     try { await sb.auth.signOut(); } catch (e) {}
   }
-  location.reload();
+  try { localStorage.removeItem("techag_auth"); } catch (e) {}
+  AUTH_CURRENT_USER = null;
+  location.replace("../index.html");
 }
+
 async function initAuth() {
   if (!sb || !sb.auth) {
-    authLockDashboard();
-    authSetMessage("Supabase authentication is unavailable. Please contact your administrator.", "err");
+    redirectToLandingLogin();
     return;
   }
   sb.auth.onAuthStateChange((_event, session) => {
+    if (AUTH_REDIRECTING) return;
     if (session && session.user) authUnlockDashboard(session);
     else authLockDashboard();
   });
@@ -5719,56 +5613,8 @@ async function initAuth() {
     else authLockDashboard();
   } catch (e) {
     authLockDashboard();
-    authSetMessage("Could not verify your session: " + String(e.message || e), "err");
   }
 }
-/* ---------- Login background auto-slideshow ----------
-   Detects login-bg-1.jpg ... login-bg-6.jpg in the deploy folder,
-   crossfades every 6 seconds. Falls back to login-bg.jpg or blue gradient. */
-async function initAuthBackgroundSlideshow() {
-  const img = document.getElementById("auth-bg-photo");
-  const shade = document.getElementById("auth-bg-shade");
-  if (!img || !shade) return;
-  img.style.display = "none";
-  shade.style.display = "none";
-  const probeImage = (src) => new Promise(resolve => {
-    const p = new Image();
-    p.onload = () => resolve(p.naturalWidth > 0);
-    p.onerror = () => resolve(false);
-    p.src = src;
-  });
-  const loaded = [];
-  let misses = 0;
-  for (let i = 1; i <= 6; i++) {
-    let src = "";
-    if (await probeImage("login-bg-" + i + ".jpg")) src = "login-bg-" + i + ".jpg";
-    else if (await probeImage("login-bg-" + i + ".jpeg")) src = "login-bg-" + i + ".jpeg";
-    if (src) { loaded.push(src); misses = 0; }
-    else { misses++; if (misses >= 2) break; }
-  }
-  if (!loaded.length) {
-    for (const legacy of ["login-bg.jpg", "login-bg.jpeg"]) {
-      if (await probeImage(legacy)) { loaded.push(legacy); break; }
-    }
-  }
-  if (!loaded.length) return;
-  let idx = 0;
-  img.src = loaded[0];
-  img.style.display = "block";
-  img.style.opacity = "1";
-  shade.style.display = "block";
-  if (loaded.length < 2) return;
-  img.style.transition = "opacity 0.9s ease";
-  setInterval(() => {
-    img.style.opacity = "0";
-    setTimeout(() => {
-      idx = (idx + 1) % loaded.length;
-      img.src = loaded[idx];
-      img.style.opacity = "1";
-    }, 900);
-  }, 6000);
-}
-initAuthBackgroundSlideshow();
 initAuth();
 </script>
 </body>
