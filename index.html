@@ -126,10 +126,23 @@
     .auth-overlay {
       position: fixed; inset: 0; z-index: 100000;
       background: linear-gradient(155deg, #002f63 0%, #004896 55%, #0a6a8a 100%);
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: flex-start; justify-content: center;
       padding: 20px; overflow-y: auto;
     }
     .auth-overlay[hidden] { display: none !important; }
+    .auth-bg-stage {
+      position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+    }
+    .auth-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      opacity: 0; transition: opacity 1.1s ease;
+    }
+    .auth-bg-shade {
+      position: absolute; inset: 0;
+      background: linear-gradient(155deg, rgba(0,56,117,0.62) 0%, rgba(0,72,150,0.48) 52%, rgba(15,23,42,0.76) 100%);
+    }
+    #loginOverlay .auth-card { position: relative; z-index: 1; margin: auto 0; }
     .auth-card {
       width: 100%; max-width: 440px; background: #fff; border-radius: 16px;
       padding: 28px 30px; box-shadow: 0 24px 64px rgba(0, 30, 70, 0.36);
@@ -1498,6 +1511,11 @@
 
   <!-- LOGIN TERPUSAT (satu akun untuk semua dashboard) -->
   <div id="loginOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+    <div class="auth-bg-stage" aria-hidden="true">
+      <img id="loginBgA" class="auth-bg-img" alt="" />
+      <img id="loginBgB" class="auth-bg-img" alt="" />
+      <div class="auth-bg-shade"></div>
+    </div>
     <div class="auth-card">
       <div class="auth-brand">
         <img src="Syngenta_logo.png" alt="Syngenta" />
@@ -1551,6 +1569,76 @@
     let pendingDash = 'calendar/index.html';
     let pendingLabel = 'Calendar';
     const DASH_ARROW_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
+    const DASH_LABELS = {
+      'calendar/index.html': 'Calendar',
+      'bathara/index.html': 'Bathara',
+      'slc-dashboard/index.html': 'SLC Dashboard'
+    };
+    function getNextDashTarget() {
+      let target = 'calendar/index.html';
+      try {
+        const q = new URLSearchParams(location.search).get('next');
+        if (q && DASH_LABELS[q]) target = q;
+      } catch (e) {}
+      return { target: target, label: DASH_LABELS[target] || 'Dashboard' };
+    }
+
+    /* Background slideshow untuk layar login Landing:
+       memakai foto login-bg-1..6 (.jpeg/.jpg) dari folder root / folder calendar.
+       Fallback ke hero-bg.jpeg & field-bg.jpeg bila file login-bg belum ada. */
+    (function initLoginBgSlideshow() {
+      const a = document.getElementById('loginBgA');
+      const b = document.getElementById('loginBgB');
+      if (!a || !b) return;
+      const probe = (src) => new Promise(resolve => {
+        const im = new Image();
+        im.onload = () => resolve(im.naturalWidth > 0 ? src : null);
+        im.onerror = () => resolve(null);
+        im.src = src;
+      });
+      (async function(){
+        const candidates = [];
+        const dirs = ['calendar/', ''];
+        const exts = ['.jpeg', '.jpg'];
+        for (let i = 1; i <= 6; i++) {
+          for (const d of dirs) {
+            for (const ext of exts) candidates.push({ n: i, src: d + 'login-bg-' + i + ext });
+          }
+        }
+        const found = (await Promise.all(candidates.map(c => probe(c.src).then(src => src ? { n: c.n, src } : null)))).filter(Boolean);
+        // Urutkan per nomor; utamakan path root bila keduanya ada untuk nomor yang sama
+        found.sort((x, y) => (x.n - y.n) || (x.src.length - y.src.length) || x.src.localeCompare(y.src));
+        const list = [];
+        const seen = new Set();
+        found.forEach(f => { if (!seen.has(f.src)) { seen.add(f.src); list.push(f.src); } });
+        if (!list.length) {
+          const fb = await Promise.all(['hero-bg.jpeg', 'field-bg.jpeg'].map(probe));
+          fb.forEach(u => { if (u) list.push(u); });
+        }
+        if (!list.length) return; // tetap tampil gradasi biru
+
+        let idx = 0, active = a, inactive = b;
+        list.forEach(u => { const p = new Image(); p.src = u; }); // preload agar crossfade mulus
+        active.src = list[0];
+        active.style.opacity = '1';
+        window.__loginBgState = { count: list.length, list: list.slice() };
+
+        setInterval(() => {
+          if (loginOverlay.hidden || list.length < 2) return;
+          const nextIdx = (idx + 1) % list.length;
+          idx = nextIdx;
+          inactive.src = list[nextIdx];
+          // Beri sedikit jeda agar transisi opacity berjalan halus
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            inactive.style.opacity = '1';
+            active.style.opacity = '0';
+            const t = active;
+            active = inactive;
+            inactive = t;
+          }));
+        }, 7000);
+      })().catch(() => {});
+    })();
 
     const sb = (typeof supabase !== 'undefined')
       ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -1605,9 +1693,10 @@
       loginContinueBtn.textContent = 'Lanjut ke ' + pendingLabel;
       setLoginMsg('', '');
       loginOverlay.hidden = false;
+      document.body.style.overflow = 'hidden';
       setTimeout(() => { const el = document.getElementById('loginEmail'); if (el) el.focus(); }, 60);
     }
-    function closeLoginModal() { loginOverlay.hidden = true; }
+    function closeLoginModal() { loginOverlay.hidden = true; document.body.style.overflow = ''; }
 
     dashBtns.forEach(btn => {
       btn.addEventListener('click', function (e) {
@@ -1680,7 +1769,8 @@
       if (!sb || !sb.auth) {
         updateAuthUI(null);
         if (location.hash === '#login') {
-          openLoginModal('calendar/index.html', 'Calendar');
+          const nd = getNextDashTarget();
+          openLoginModal(nd.target, nd.label);
           setLoginMsg('Supabase belum termuat. Periksa koneksi internet.', 'err');
         }
         return;
@@ -1699,19 +1789,26 @@
         AUTH_SESSION_USER = (data && data.session && data.session.user) || null;
         updateAuthUI(data && data.session);
         if (location.hash === '#login' && !AUTH_SESSION_USER) {
-          openLoginModal('calendar/index.html', 'Calendar');
+          const nd = getNextDashTarget();
+          openLoginModal(nd.target, nd.label);
           setLoginMsg('Silakan log in sekali untuk membuka semua dashboard.', 'info');
         }
       } catch (e) {
         updateAuthUI(null);
-        if (location.hash === '#login') openLoginModal('calendar/index.html', 'Calendar');
+        if (location.hash === '#login') { const nd = getNextDashTarget(); openLoginModal(nd.target, nd.label); }
       }
     }
+    window.addEventListener('hashchange', function () {
+      if (location.hash === '#login' && !AUTH_SESSION_USER) {
+        const nd = getNextDashTarget();
+        openLoginModal(nd.target, nd.label);
+        setLoginMsg('Silakan log in sekali untuk membuka semua dashboard.', 'info');
+      }
+    });
     initLandingAuth();
   </script>
 
-  <script src="assets/slc/google_data.js"></script>
-  <!-- PETA INTERAKTIF SLC (Leaflet + OpenStreetMap / OpenTopoMap, gratis tanpa API key) -->
+  <!-- PETA INTERAKTIF SLC (Leaflet + GeoJSON provinsi offline, 100% lokal tanpa API key) -->
   <script>
   (function(){
     const SLC_LOCATIONS = [
@@ -1830,9 +1927,15 @@
         gallery.classList.add('loading');
         const list = await getPhotos(s.key);
         if (run !== galleryRun) return;
-        const tiles = list.length
-          ? list.map((src,i)=>'<div class="slc-photo"><img src="' + esc(src) + '" alt="Foto ' + esc(s.name) + ' ' + (i+1) + '" onclick="window.slcOpenPhoto(this.src, this.alt)"></div>')
-          : Array(4).fill('<div class="slc-photo"><div class="slc-photo-empty">Belum ada foto</div></div>');
+        if (!list.length) {
+          gallery.innerHTML = '';
+          gallery.style.display = 'none';
+          gallery.classList.remove('loading');
+          galleryKey = key;
+          return;
+        }
+        gallery.style.display = '';
+        const tiles = list.map((src,i)=>'<div class="slc-photo"><img src="' + esc(src) + '" alt="Foto ' + esc(s.name) + ' ' + (i+1) + '" onclick="window.slcOpenPhoto(this.src, this.alt)"></div>');
         gallery.innerHTML =
           '<div class="slc-gallery-head"><h4>Dokumentasi SLC ' + esc(s.name) + '</h4><span>' + esc(s.city) + ', ' + esc(s.province) + '</span></div>' +
           '<div class="slc-gallery-grid" style="--cols:' + Math.min(6, Math.max(4, list.length)) + '">' + tiles.join('') + '</div>';
